@@ -7,7 +7,7 @@ author:
 slug: 'currently'
 description: ''
 coverImage: ''
-publishedAt: '2026-05-05T00:00:00.000Z'
+publishedAt: '2026-05-23T00:00:00.000Z'
 ---
 
-Shipping Caliburr v1.1 and tinkering on velk's MCP server support.
+Building devloop — browser control + dev-server logs on one correlated timeline for AI agents.
