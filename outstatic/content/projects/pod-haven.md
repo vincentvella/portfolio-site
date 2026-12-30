@@ -1,5 +1,5 @@
 ---
-title: 'Pod Haven'
+title: 'Podpocket'
 status: 'published'
 author:
   name: 'Vincent Vella'
@@ -15,6 +15,6 @@ publishedAt: '2026-05-04T00:00:00.000Z'
 accentColor: 'primary'
 ---
 
-A minimal local-first podcast listener. Most podcast apps assume an account, a sync service, and a recommendation feed; Pod Haven assumes none of that. Feeds, episodes, and playback state all live in on-device SQLite via Drizzle ORM, which means no sign-up, no server, and no opinions about what you should listen to next.
+A minimal local-first podcast listener. Most podcast apps assume an account, a sync service, and a recommendation feed; Podpocket assumes none of that. Feeds, episodes, and playback state all live in on-device SQLite via Drizzle ORM, which means no sign-up, no server, and no opinions about what you should listen to next.
 
 The app is intentionally small — subscribe, listen, resume where you left off — and the stack matches: Expo + NativeWind for the UI, Drizzle for typed SQL queries against the local database. The result is a podcast app that opens fast and stays out of the way.
