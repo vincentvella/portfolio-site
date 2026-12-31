@@ -44,6 +44,16 @@ module.exports = {
           },
         ],
       },
+      {
+        // The editor's image previews: only ever shown as images.
+        source: "/api/outstatic/media/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "sandbox; default-src 'none'; style-src 'unsafe-inline'",
+          },
+        ],
+      },
     ];
   },
   async rewrites() {
