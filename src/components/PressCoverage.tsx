@@ -1,8 +1,7 @@
-import { PressCoverageLoader } from "@/lib/data-loaders/press-coverage-loader";
+import { press } from "@/content/site";
 import Card from "./Card";
 import { FormattedDateString } from "./FormattedDateString";
 import Image from "next/image";
-import { load } from "outstatic/server";
 
 const PIN_COLORS = [
   "bg-secondary",
@@ -22,11 +21,7 @@ function publicationFromUrl(url: string): string {
   }
 }
 
-export const PressCoverage = async () => {
-  const db = await load();
-  const coverage = await new PressCoverageLoader(db).load();
-  if (coverage.length === 0) return null;
-
+export const PressCoverage = () => {
   return (
     <Card
       variant="neo"
@@ -46,10 +41,9 @@ export const PressCoverage = async () => {
       </Card.Header>
       <Card.Content>
         <ul className="grid gap-y-8 pt-2">
-          {coverage.map((item, index) => {
-            const { publishedAt, title, content, description, slug, coverImage } =
-              item;
-            const publication = publicationFromUrl(content ?? "");
+          {press.map((item, index) => {
+            const { publishedAt, title, url, description, image } = item;
+            const publication = publicationFromUrl(url);
             const pinColor = PIN_COLORS[index % PIN_COLORS.length];
             const tilt = TILTS[index % TILTS.length];
             const articleLd = {
@@ -58,10 +52,10 @@ export const PressCoverage = async () => {
               headline: title,
               description,
               datePublished: publishedAt,
-              url: content,
+              url,
               ...(publication ? { publisher: { "@type": "Organization", name: publication } } : {}),
-              ...(coverImage
-                ? { image: coverImage.startsWith("http") ? coverImage : `https://vincevella.com${coverImage}` }
+              ...(image
+                ? { image: `https://vincevella.com${image}` }
                 : {}),
               about: {
                 "@type": "Person",
@@ -70,13 +64,13 @@ export const PressCoverage = async () => {
               },
             };
             return (
-              <li key={slug}>
+              <li key={url}>
                 <script
                   type="application/ld+json"
                   dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }}
                 />
                 <a
-                  href={content}
+                  href={url}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`neo-border neo-shadow neo-press bg-card relative block ${tilt} rounded-sm p-4 pt-6 transition-transform duration-200 ease-out hover:[rotate:0deg]`}
@@ -86,11 +80,11 @@ export const PressCoverage = async () => {
                     className={`push-pin absolute -top-2 left-1/2 z-10 h-3.5 w-3.5 -translate-x-1/2 rounded-full ${pinColor}`}
                   />
                   <div className="flex flex-col gap-4 sm:flex-row">
-                    {coverImage ? (
+                    {image ? (
                       <div className="relative h-40 w-full sm:h-24 sm:w-32 sm:min-w-32 sm:shrink-0">
                         <Image
                           className="neo-border rounded-sm"
-                          src={coverImage}
+                          src={image}
                           alt={`${title} preview`}
                           sizes="(min-width: 640px) 128px, 100vw"
                           fill

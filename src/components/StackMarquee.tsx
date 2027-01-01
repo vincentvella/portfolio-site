@@ -3,10 +3,8 @@
 import { useEffect, useRef } from "react";
 import { cn } from "@/lib/classname";
 
-type StackTag = { value: string; label: string };
-
 type StackMarqueeProps = {
-  tags: StackTag[];
+  tags: string[];
   className?: string;
 };
 
@@ -57,13 +55,13 @@ export function StackMarquee({ tags, className }: StackMarqueeProps) {
       >
         {loop.map((tag, idx) => (
           <span
-            key={`${tag.value}-${idx}`}
+            key={`${tag}-${idx}`}
             className={cn(
               "neo-border inline-flex shrink-0 items-center rounded-md px-3 py-1.5 text-sm font-bold uppercase tracking-wide",
               TILE_BG[idx % TILE_BG.length],
             )}
           >
-            {tag.label}
+            {tag}
           </span>
         ))}
       </div>

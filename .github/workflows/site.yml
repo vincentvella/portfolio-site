@@ -1,8 +1,8 @@
 name: Deploy site
 
-# Deploys www.vincevella.com on every push to main, because the content editor at
-# /outstatic saves by committing there. Pushes that only touch .claude/ are skipped.
-# Can also be started by hand. The site is built
+# Deploys www.vincevella.com on every push to main. Pushes that only touch .claude/ are
+# skipped. Can also be started by hand. Projects and jobs come from the board and need no
+# deploy: the live pages refresh themselves. The site is built
 # here and uploaded prebuilt, so Vercel spends no build minutes. vercel.json turns
 # Vercel's own git deploys off.
 #

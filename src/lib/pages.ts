@@ -1,7 +1,6 @@
 import { MetadataRoute } from "next";
-import { load } from "outstatic/server";
-import { ProjectLoader } from "@/lib/data-loaders/project-loader";
-import { BagLoader } from "@/lib/data-loaders/bag-loader";
+import { bags } from "@/content/bag";
+import { getProjects } from "@/lib/showcase";
 
 type Domain = "vincevella.com" | "vincentvella.me";
 
@@ -11,11 +10,7 @@ export default async function generateSitemap(
   const base = `https://${domain}`;
   const now = new Date();
 
-  const db = await load();
-  const [projects, bags] = await Promise.all([
-    new ProjectLoader(db).load(),
-    new BagLoader(db).loadAll(),
-  ]);
+  const projects = await getProjects();
 
   return [
     {

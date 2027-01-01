@@ -1,19 +1,15 @@
 import Layout from "@/components/Layout";
 import { Badge } from "@/components/Badge";
-import {
-  AccentColor,
-  ProjectLoader,
-} from "@/lib/data-loaders/project-loader";
+import { type AccentColor, getProject, getProjects } from "@/lib/showcase";
 import { Metadata } from "next";
 import Image from "next/image";
-import { getDocumentSlugs, load } from "outstatic/server";
+import { notFound } from "next/navigation";
 
 export async function generateMetadata(props: ProjectProps): Promise<Metadata> {
   const { slug } = await props.params;
-  const db = await load();
-  try {
-    const project = await new ProjectLoader(db).loadProject(slug);
-    const description = project.description ?? `${project.title} by Vince Vella`;
+  const project = await getProject(slug);
+  if (!project) return {};
+  const { description } = project;
     return {
       title: project.title,
       description,
@@ -30,9 +26,6 @@ export async function generateMetadata(props: ProjectProps): Promise<Metadata> {
         description,
       },
     };
-  } catch {
-    return {};
-  }
 }
 
 type ProjectParams = {
@@ -42,13 +35,6 @@ type ProjectParams = {
 type ProjectProps = {
   params: Promise<ProjectParams>;
 };
-
-const FALLBACK_ACCENTS: AccentColor[] = [
-  "primary",
-  "accent",
-  "secondary",
-  "brand-violet",
-];
 
 const ACCENT_BG: Record<AccentColor, string> = {
   primary: "bg-primary text-primary-foreground",
@@ -64,32 +50,24 @@ const ACCENT_DIVIDER: Record<AccentColor, string> = {
   "brand-violet": "bg-brand-violet",
 };
 
-function pickAccent(slug: string): AccentColor {
-  let h = 0;
-  for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) | 0;
-  return FALLBACK_ACCENTS[Math.abs(h) % FALLBACK_ACCENTS.length];
-}
-
 export default async function Project(props: ProjectProps) {
-  const db = await load();
   const { slug } = await props.params;
-  const project = await new ProjectLoader(db).loadProject(slug);
-  const accent: AccentColor = project.accentColor ?? pickAccent(project.slug);
+  const project = await getProject(slug);
+  if (!project) notFound();
+  const { color, image } = project;
   const projectLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
     name: project.title,
     description: project.description,
     url: `https://vincevella.com/projects/${project.slug}`,
-    ...(project.coverImage
-      ? { image: `https://vincevella.com${project.coverImage}` }
-      : {}),
+    ...(image ? { image: `https://vincevella.com${image.src}` } : {}),
     author: {
       "@type": "Person",
       name: "Vincent Vella",
       url: "https://vincevella.com",
     },
-    keywords: project.stack.map((s) => s.label).join(", "),
+    keywords: project.stack.join(", "),
   };
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -118,7 +96,7 @@ export default async function Project(props: ProjectProps) {
       <main id="main" className="flex min-h-screen flex-col items-center pb-4">
         <div className="max-w-(--breakpoint-md) w-full px-4">
           <div
-            className={`neo-border neo-shadow mt-8 rounded-md px-6 py-5 ${ACCENT_BG[accent]}`}
+            className={`neo-border neo-shadow mt-8 rounded-md px-6 py-5 ${ACCENT_BG[color]}`}
           >
             <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">
               {project.title}
@@ -127,9 +105,7 @@ export default async function Project(props: ProjectProps) {
               {project.description}
             </p>
           </div>
-          {project.coverImage &&
-            project.imageDims &&
-            project.imageDims.aspectRatio < 1 ? (
+          {image && image.width < image.height ? (
             <div className="mx-auto mt-8 flex justify-center">
               <div className="neo-border relative h-[560px] aspect-[9/19.5] overflow-hidden rounded-[14%/6%] bg-card shadow-[0_25px_60px_-15px_rgba(0,0,0,0.45)]">
                 <span
@@ -138,43 +114,43 @@ export default async function Project(props: ProjectProps) {
                 />
                 <Image
                   className="absolute inset-0 h-full w-full object-cover"
-                  src={project.coverImage}
+                  src={image.src}
                   alt={`Cover for ${project.title}`}
-                  width={project.imageDims?.width ?? 260}
-                  height={project.imageDims?.height ?? 560}
+                  width={image.width}
+                  height={image.height}
                   sizes="260px"
                   priority
                 />
               </div>
             </div>
-          ) : project.coverImage ? (
+          ) : image ? (
             <div className="neo-border neo-shadow bg-card mx-auto mt-8 w-fit rounded-md p-2">
               <Image
                 className="block max-h-[440px] w-auto"
-                src={project.coverImage}
+                src={image.src}
                 alt={`Cover for ${project.title}`}
-                width={project.imageDims?.width ?? 500}
-                height={project.imageDims?.height ?? 300}
+                width={image.width}
+                height={image.height}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 75vw, 500px"
                 priority
               />
             </div>
           ) : null}
           <section className="grow py-6 leading-relaxed">
-            <p>{project.content}</p>
+            <p>{project.details.join("\n\n")}</p>
           </section>
           <section>
             <div className="flex items-center gap-3">
               <h3 className="font-display text-xl font-bold">Stack</h3>
               <div
-                className={`h-1.5 flex-1 ${ACCENT_DIVIDER[accent]} neo-border`}
+                className={`h-1.5 flex-1 ${ACCENT_DIVIDER[color]} neo-border`}
               />
             </div>
             <ul className="mt-3 flex flex-row flex-wrap gap-2">
               {project.stack.map((item) => (
-                <li key={item.value}>
+                <li key={item}>
                   <Badge look="neo" variant="outline">
-                    {item.label}
+                    {item}
                   </Badge>
                 </li>
               ))}
@@ -187,6 +163,5 @@ export default async function Project(props: ProjectProps) {
 }
 
 export async function generateStaticParams() {
-  const posts = getDocumentSlugs("projects");
-  return posts.map((slug) => ({ slug }));
+  return (await getProjects()).map(({ slug }) => ({ slug }));
 }

@@ -5,7 +5,6 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: "/outstatic/",
     },
     sitemap: "https://vincevella.com/sitemap.xml",
   };

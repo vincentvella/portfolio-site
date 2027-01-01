@@ -1,20 +1,9 @@
 import { Badge } from "@/components/Badge";
 import Layout from "@/components/Layout";
 import { StampedHeader } from "@/components/StampedHeader";
-import {
-  AccentColor,
-  ProjectLoader,
-} from "@/lib/data-loaders/project-loader";
+import { type AccentColor, getProjects } from "@/lib/showcase";
 import Image from "next/image";
 import Link from "next/link";
-import { load } from "outstatic/server";
-
-const FALLBACK_ACCENTS: AccentColor[] = [
-  "primary",
-  "accent",
-  "secondary",
-  "brand-violet",
-];
 
 const ACCENT_BG: Record<AccentColor, string> = {
   primary: "bg-primary",
@@ -46,21 +35,14 @@ function hash(slug: string): number {
   return Math.abs(h);
 }
 
-function pickAccent(slug: string): AccentColor {
-  return FALLBACK_ACCENTS[hash(slug) % FALLBACK_ACCENTS.length];
-}
-
 export default async function Projects() {
-  const db = await load();
-  const projects = await new ProjectLoader(db).load();
+  const projects = await getProjects();
   // With-image projects come first; within each group, newest first.
-  const sortedProjects = [...projects].sort((a, b) => {
-    const aHasImage = Boolean(a.coverImage);
-    const bHasImage = Boolean(b.coverImage);
+  const sortedProjects = projects.sort((a, b) => {
+    const aHasImage = Boolean(a.image);
+    const bHasImage = Boolean(b.image);
     if (aHasImage !== bHasImage) return aHasImage ? -1 : 1;
-    const aTime = a.publishedAt ? new Date(a.publishedAt).getTime() : 0;
-    const bTime = b.publishedAt ? new Date(b.publishedAt).getTime() : 0;
-    return bTime - aTime;
+    return b.date.localeCompare(a.date);
   });
   return (
     <Layout>
@@ -77,7 +59,6 @@ export default async function Projects() {
             data-sketch-label-dir="below"
           >
             {sortedProjects.map((project) => {
-              const accent = project.accentColor ?? pickAccent(project.slug);
               const seed = hash(project.slug);
               const tilt = CARD_TILTS[seed % CARD_TILTS.length];
               const tapeRip = TAPE_RIPS[(seed >> 2) % TAPE_RIPS.length];
@@ -97,16 +78,15 @@ export default async function Projects() {
                     <span
                       aria-hidden
                       data-tape
-                      className={`${ACCENT_BG[accent]} ${tapeRip} ${tapeWidth} tape-hatch absolute -top-4 left-1/2 z-10 h-9`}
+                      className={`${ACCENT_BG[project.color]} ${tapeRip} ${tapeWidth} tape-hatch absolute -top-4 left-1/2 z-10 h-9`}
                       style={{
                         translate: `calc(-50% + ${tapeOffsetPx}px) 0`,
                         rotate: `${tapeRotationDeg}deg`,
                       }}
                     />
                     <div className="bg-muted relative aspect-[4/3] w-full overflow-hidden">
-                      {project.coverImage ? (
-                        project.imageDims &&
-                        project.imageDims.aspectRatio < 1 ? (
+                      {project.image ? (
+                        project.image.width < project.image.height ? (
                           <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-100 to-zinc-200 dark:from-zinc-800 dark:to-zinc-900 p-3">
                             <div className="neo-border relative aspect-[9/19.5] h-[92%] overflow-hidden rounded-[14%/6%] bg-card shadow-[0_18px_50px_-10px_rgba(0,0,0,0.4)]">
                               <span
@@ -115,7 +95,7 @@ export default async function Projects() {
                               />
                               <Image
                                 className="object-cover"
-                                src={project.coverImage}
+                                src={project.image.src}
                                 alt={`Cover for ${project.title}`}
                                 sizes="(max-width: 640px) 50vw, 200px"
                                 fill
@@ -125,7 +105,7 @@ export default async function Projects() {
                         ) : (
                           <Image
                             className="object-cover"
-                            src={project.coverImage}
+                            src={project.image.src}
                             alt={`Cover for ${project.title}`}
                             sizes="(max-width: 640px) 100vw, 400px"
                             fill
@@ -134,9 +114,9 @@ export default async function Projects() {
                       ) : (
                         <ul className="flex h-full w-full flex-row flex-wrap content-center items-center justify-center gap-1.5 p-4">
                           {project.stack.slice(0, 6).map((item) => (
-                            <li key={item.value}>
+                            <li key={item}>
                               <Badge look="neo" variant="outline">
-                                {item.label}
+                                {item}
                               </Badge>
                             </li>
                           ))}

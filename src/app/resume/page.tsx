@@ -1,13 +1,15 @@
 import Layout from "@/components/Layout";
 import {
-  ContactMethod,
-  ContactMethodLoader,
-} from "@/lib/data-loaders/contact-method-loader";
-import { EducationLoader } from "@/lib/data-loaders/education-loader";
-import { LanguageLoader } from "@/lib/data-loaders/language-loader";
-import { PositionLoader } from "@/lib/data-loaders/position-loader";
-import { ProjectLoader } from "@/lib/data-loaders/project-loader";
-import { ResumeSectionLoader } from "@/lib/data-loaders/resume-section-loader";
+  type ContactMethod,
+  contactMethods,
+  education,
+  hobbies,
+  languages,
+  resumeSummary,
+  skills,
+  tools,
+} from "@/content/site";
+import { getCareerYears, getCompanies, getProjects } from "@/lib/showcase";
 import { ContactMethodIcon } from "@/components/ContactMethodIcon";
 import Card from "@/components/Card";
 import { Button } from "@/components/Button";
@@ -19,7 +21,6 @@ import { CommandMenu } from "@/components/CommandMenu";
 import React from "react";
 import Link from "next/link";
 import { Metadata } from "next";
-import { load } from "outstatic/server";
 
 export const metadata: Metadata = {
   title: "Resume",
@@ -49,28 +50,13 @@ const PERSONAL_INFO = {
 const desiredPrintContactMethods = ["email", "vellapps", "github"];
 
 export default async function Resume() {
-  const {
-    resumeSections,
-    projects,
-    positions,
-    education,
-    contactMethods,
-    languages,
-    careerYears,
-  } = await getData();
-
-  const currentTitle =
-    positions.flatMap(([, ps]) => ps).find((p) => !p.endDate)?.title ??
-    positions[0]?.[1]?.[0]?.title ??
-    "Software Engineer";
-
-  const aboutContent =
-    typeof resumeSections.about.content === "string"
-      ? resumeSections.about.content.replaceAll(
-          "{years}",
-          String(careerYears),
-        )
-      : resumeSections.about.content;
+  const [projects, companies, careerYears] = await Promise.all([
+    getProjects(),
+    getCompanies(),
+    getCareerYears(),
+  ]);
+  const currentTitle = companies[0].jobs[0].title;
+  const aboutContent = resumeSummary.replaceAll("{years}", String(careerYears));
 
   return (
     <Layout className="print:hidden" hideThemeSwitch>
@@ -90,7 +76,7 @@ export default async function Resume() {
                 {unlink(
                   contactMethods.find(
                     (method) => method.title.toLowerCase() === "phone",
-                  )?.content,
+                  )?.url,
                 )}
               </p>
               <div className="text-muted-foreground flex gap-x-1 pt-1 text-sm print:hidden">
@@ -104,7 +90,7 @@ export default async function Resume() {
                     size="icon"
                     asChild
                   >
-                    <a href={method.content}>
+                    <a href={method.url}>
                       <ContactMethodIcon method={method.title.toLowerCase()} />
                     </a>
                   </Button>
@@ -136,15 +122,15 @@ export default async function Resume() {
                       size="icon"
                       asChild
                     >
-                      <a href={method.content}>
+                      <a href={method.url}>
                         <ContactMethodIcon
                           method={method.title.toLowerCase()}
                         />
                       </a>
                     </Button>
-                    <a key={method.content} href={method.content}>
+                    <a key={method.url} href={method.url}>
                       <span className="underline">
-                        {unlink(method.content)}
+                        {unlink(method.url)}
                       </span>
                     </a>
                   </div>
@@ -160,51 +146,50 @@ export default async function Resume() {
               </Section>
               <Section>
                 <h2 className="text-xl font-bold underline">Work Experience</h2>
-                {positions.map(([company, positions]) => (
-                  <Card key={company}>
+                {companies.map(({ name, jobs }) => (
+                  <Card key={name}>
                     <Card.Header>
                       <div className="flex">
                         <h3 className="inline-flex items-center justify-center leading-none">
                           <a
                             className="font-bold hover:underline"
-                            href={positions?.[0].companyWebsite}
+                            href={jobs[0].website}
                           >
-                            {positions[0]?.company}
+                            {name}
                           </a>
-                          , {positions[0]?.location}
+                          , {jobs[0].location}
                           <span className="inline-flex gap-x-1">
-                            {positions[0]?.badges?.map((badge) => (
+                            {jobs[0].remote && (
                               <Badge
                                 variant="secondary"
                                 className="ml-2 align-middle text-xs"
-                                key={badge.value}
                               >
-                                {badge.label}
+                                Remote
                               </Badge>
-                            ))}
+                            )}
                           </span>
                         </h3>
                       </div>
                     </Card.Header>
                     <Card.Content className="list-disk mt-2 print:mt-1">
-                      {positions.map((position) => (
-                        <React.Fragment key={position.title}>
+                      {jobs.map((job) => (
+                        <React.Fragment key={job.title}>
                           <div className="space-between flex items-center justify-between gap-x-2 font-semibold">
                             <h4 className="inline-flex text-base leading-none font-semibold">
-                              {position.title}
+                              {job.title}
                             </h4>
                             <div className="hidden text-sm tabular-nums sm:block">
-                              {position.startDate} -{" "}
-                              {position.endDate || "Present"}
+                              {job.start} -{" "}
+                              {job.end || "Present"}
                             </div>
                           </div>
                           <div className="text-sm font-semibold tabular-nums sm:hidden">
-                            {position.startDate} -{" "}
-                            {position.endDate || "Present"}
+                            {job.start} -{" "}
+                            {job.end || "Present"}
                           </div>
                           <ul className="text-muted-foreground list-outside list-disc pl-4 text-xs">
-                            {position.content.map((item) => (
-                              <li key={item}>{item.replace("- ", "")}</li>
+                            {job.bullets.map((item) => (
+                              <li key={item}>{item}</li>
                             ))}
                           </ul>
                         </React.Fragment>
@@ -233,7 +218,7 @@ export default async function Resume() {
                         <div className="text-base tabular-nums sm:hidden">
                           {education.location}
                         </div>
-                        {education.content}
+                        {education.degree}
                       </Card.Content>
                     </Card>
                   );
@@ -261,12 +246,12 @@ export default async function Resume() {
                       </div>
                       <ul className="text-muted-foreground list-outside list-disc pl-4 text-xs">
                         {projects.bullets.map((item, index) => (
-                          <li key={index}>{item.replace("- ", "")}</li>
+                          <li key={index}>{item}</li>
                         ))}
                       </ul>
                       <div className="italic">
                         <span className="underline">Stack</span>:&nbsp;
-                        {projects.stack.map((stack) => stack.label).join(", ")}
+                        {projects.stack.join(", ")}
                       </div>
                     </Card.Content>
                   </Card>
@@ -277,8 +262,7 @@ export default async function Resume() {
               <Section>
                 <h2 className="text-xl font-bold underline">Skills</h2>
                 <ul className="space-y-1 pl-2">
-                  {typeof resumeSections.skills.content !== "string" &&
-                    resumeSections.skills.content.map((skill) => {
+                  {skills.map((skill) => {
                       return (
                         <li key={skill} className="text-xs">
                           {skill}
@@ -290,10 +274,10 @@ export default async function Resume() {
               <Section>
                 <h2 className="text-xl font-bold underline">Languages</h2>
                 {languages.map((level) => (
-                  <React.Fragment key={level.title}>
-                    <h3 className="font-semibold">{level.title}</h3>
+                  <React.Fragment key={level.level}>
+                    <h3 className="font-semibold">{level.level}</h3>
                     <ul className="grid grid-cols-2 space-y-1">
-                      {level.content.map((language) => (
+                      {level.names.map((language) => (
                         <li key={language} className="pr-2 pl-2 text-xs">
                           {language}
                         </li>
@@ -307,9 +291,7 @@ export default async function Resume() {
                   Frameworks & Tools
                 </h2>
                 <ul className="grid grid-cols-2 space-y-1 pb-4">
-                  {typeof resumeSections.frameworks_and_tools.content !==
-                    "string" &&
-                    resumeSections.frameworks_and_tools.content.map((skill) => {
+                  {tools.map((skill) => {
                       return (
                         <li key={skill} className="-mr-8 pl-2 text-xs">
                           {skill}
@@ -323,9 +305,7 @@ export default async function Resume() {
                   Hobbies & Interests
                 </h2>
                 <ul className="space-y-1 pl-2">
-                  {typeof resumeSections.hobbies_and_interests.content !==
-                    "string" &&
-                    resumeSections.hobbies_and_interests.content.map(
+                  {hobbies.map(
                       (hobby) => {
                         return (
                           <li key={hobby} className="text-xs">
@@ -348,7 +328,7 @@ export default async function Resume() {
             ...contactMethods
               .filter((method) => method.type === "social")
               .map((method) => ({
-                url: method.content,
+                url: method.url,
                 title: method.title,
               })),
           ]}
@@ -356,39 +336,4 @@ export default async function Resume() {
       </main>
     </Layout>
   );
-}
-
-async function getData() {
-  const db = await load();
-  const positionLoader = new PositionLoader(db);
-
-  const results = await Promise.all([
-    new ContactMethodLoader(db).load(),
-    new EducationLoader(db).load(),
-    new LanguageLoader(db).load(),
-    positionLoader.load(),
-    new ProjectLoader(db).load(),
-    new ResumeSectionLoader(db).stringify("about").load(),
-    positionLoader.careerYears(),
-  ]);
-
-  const [
-    contactMethods,
-    education,
-    languages,
-    positions,
-    projects,
-    resumeSections,
-    careerYears,
-  ] = results;
-
-  return {
-    contactMethods,
-    education,
-    languages,
-    positions,
-    projects,
-    resumeSections,
-    careerYears,
-  };
 }

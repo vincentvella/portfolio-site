@@ -5,9 +5,7 @@ import "../styles/globals.css";
 import { CursorShadowTracker } from "@/components/CursorShadowTracker";
 import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 import { Providers } from "./providers";
-import { load } from "outstatic/server";
-import { LanguageLoader } from "@/lib/data-loaders/language-loader";
-import { ResumeSectionLoader } from "@/lib/data-loaders/resume-section-loader";
+import { languages, tools } from "@/content/site";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -23,12 +21,9 @@ const spaceGrotesk = Space_Grotesk({
 const description =
   "Lead Software Engineer skilled in TypeScript, React, React Native, Java, and Golang, passionate about crafting high-quality web and mobile applications.";
 
-const metadata: Metadata = {
-  metadataBase: new URL(
-    process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "https://vincevella.com",
-  ),
+export const metadata: Metadata = {
+  // Not VERCEL_URL: pages also render after the deploy, and it would put a private address in link previews.
+  metadataBase: new URL("https://vincevella.com"),
   title: {
     default:
       "Vincent Vella — Lead Software Engineer & Web/Mobile App Developer",
@@ -62,7 +57,9 @@ const metadata: Metadata = {
   manifest: "/favicon/site.webmanifest",
   creator: "Vince Vella",
   applicationName: "Portfolio Site",
-  keywords: ["nextjs", "typescript", "react", "portfolio"],
+  keywords: Array.from(
+    new Set([...languages.flatMap(({ names }) => names), ...tools]),
+  ),
   formatDetection: {
     telephone: true,
     email: true,
@@ -94,26 +91,6 @@ export const viewport: Viewport = {
     { media: "(prefers-color-scheme: dark)", color: "#131313" },
   ],
 };
-
-export async function generateMetadata(): Promise<Metadata> {
-  const db = await load();
-
-  const languages = await new LanguageLoader(db).load();
-  const { frameworks_and_tools } = await new ResumeSectionLoader(db).load();
-  const keywords: string[] = [];
-  keywords.push(...languages.flatMap((language) => language.content));
-  if (Array.isArray(frameworks_and_tools.content)) {
-    frameworks_and_tools.content.forEach((tool) => {
-      if (!keywords.includes(tool)) {
-        keywords.push(tool);
-      }
-    });
-  }
-
-  metadata.keywords = keywords;
-
-  return metadata;
-}
 
 export default function RootLayout({
   children,

@@ -1,16 +1,13 @@
-import { ContactMethodLoader } from "@/lib/data-loaders/contact-method-loader";
+import { contactMethods } from "@/content/site";
 import { Button } from "./Button";
 import { ContactMethodIcon } from "./ContactMethodIcon";
 import { cn } from "@/lib/classname";
-import { load } from "outstatic/server";
 
 export type FooterProps = {
   className?: string;
 };
 
-const Footer: React.FC<FooterProps> = async ({ className }) => {
-  const db = await load();
-  const contactMethods = await new ContactMethodLoader(db).load();
+const Footer: React.FC<FooterProps> = ({ className }) => {
   return (
     <footer className={cn("border-t-2 border-foreground mt-6", className)}>
       <div className="mx-auto flex flex-col items-center gap-6 p-4 md:flex-row md:justify-between md:gap-4">
@@ -33,7 +30,7 @@ const Footer: React.FC<FooterProps> = async ({ className }) => {
               size="icon"
               asChild
             >
-              <a href={method.content}>
+              <a href={method.url}>
                 <ContactMethodIcon
                   size={18}
                   method={method.title.toLowerCase()}

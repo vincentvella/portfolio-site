@@ -1,6 +1,5 @@
-import { ProjectLoader } from "@/lib/data-loaders/project-loader";
+import { getProject } from "@/lib/showcase";
 import { ImageResponse } from "next/og";
-import { load } from "outstatic/server";
 
 export const alt = "Project — Vince Vella";
 export const size = { width: 1200, height: 630 };
@@ -13,31 +12,14 @@ const ACCENTS: Record<string, { bg: string; ink: string }> = {
   "brand-violet": { bg: "#b08cff", ink: "#131313" },
 };
 
-function pickAccent(slug: string) {
-  const keys = Object.keys(ACCENTS);
-  let h = 0;
-  for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) | 0;
-  return ACCENTS[keys[Math.abs(h) % keys.length]];
-}
-
 type Props = { params: Promise<{ slug: string }> };
 
 export default async function ProjectOg(props: Props) {
   const { slug } = await props.params;
-  const db = await load();
-
-  let title = "Project";
-  let description = "";
-  let accentKey: string | null = null;
-  try {
-    const project = await new ProjectLoader(db).loadProject(slug);
-    title = project.title;
-    description = project.description ?? "";
-    accentKey = project.accentColor ?? null;
-  } catch {
-    /* fall through to defaults */
-  }
-  const accent = (accentKey && ACCENTS[accentKey]) || pickAccent(slug);
+  const project = await getProject(slug);
+  const title = project?.title ?? "Project";
+  const description = project?.description ?? "";
+  const accent = ACCENTS[project?.color ?? "primary"];
 
   return new ImageResponse(
     (

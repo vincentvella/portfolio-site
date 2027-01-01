@@ -1,4 +1,4 @@
-import { Bag } from "@/lib/data-loaders/bag-loader";
+import { Bag } from "@/content/bag";
 
 const ACCENTS: Array<{ bg: string; ink: string }> = [
   { bg: "bg-primary", ink: "text-primary-foreground" },

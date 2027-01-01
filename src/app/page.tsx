@@ -1,19 +1,14 @@
 import Layout from "../components/Layout";
 import Image from "next/image";
-import {
-  ContactMethod,
-  ContactMethodLoader,
-} from "@/lib/data-loaders/contact-method-loader";
-import { ResumeSectionLoader } from "@/lib/data-loaders/resume-section-loader";
+import { contactMethods, currently, intro } from "@/content/site";
 import { Button } from "@/components/Button";
 import { ContactMethodIcon } from "@/components/ContactMethodIcon";
 import { CurrentlyStamp } from "@/components/CurrentlyStamp";
 import { ProfessionalTLDR } from "@/components/ProfessionalTLDR";
 import { PressCoverage } from "@/components/PressCoverage";
-import { ProjectLoader } from "@/lib/data-loaders/project-loader";
 import { RoleCycler } from "@/components/RoleCycler";
 import { StackMarquee } from "@/components/StackMarquee";
-import { load } from "outstatic/server";
+import { getProjects } from "@/lib/showcase";
 
 const ROLES = [
   "Lead Software Engineer",
@@ -23,14 +18,14 @@ const ROLES = [
   "Terminal Hacker",
 ];
 
-function addEmailLink(description: string, email: ContactMethod | undefined) {
+function addEmailLink(description: string, email: string | undefined) {
   const [preface, ending] = description.split("[email]");
   return (
     <p className="text-lg font-medium leading-relaxed">
       {preface}
       <a
         className="underline decoration-2 underline-offset-4 hover:decoration-primary"
-        href={email?.content}
+        href={email}
       >
         email
       </a>
@@ -40,12 +35,10 @@ function addEmailLink(description: string, email: ContactMethod | undefined) {
 }
 
 export default async function Index() {
-  const { resumeSections, contactMethods, projects } = await getData();
-  const email = contactMethods.find(
-    (contactMethod) => contactMethod.title.toLowerCase() === "email",
-  );
+  const projects = await getProjects();
+  const email = contactMethods.find(({ title }) => title === "Email")?.url;
   const sameAs = [
-    ...contactMethods.filter((m) => m.type === "social").map((m) => m.content),
+    ...contactMethods.filter((m) => m.type === "social").map((m) => m.url),
     "https://vincentvella.me",
   ];
   const personLd = {
@@ -59,7 +52,7 @@ export default async function Index() {
     jobTitle: "Lead Software Engineer",
     url: "https://vincevella.com",
     image: "https://vincevella.com/images/avatar-illustration.jpeg",
-    email: email?.content?.replace(/^mailto:/, ""),
+    email: email?.replace(/^mailto:/, ""),
     knowsLanguage: "en-US",
     sameAs,
   };
@@ -74,19 +67,7 @@ export default async function Index() {
     inLanguage: "en-US",
     author: { "@id": "https://vincevella.com/#vince" },
   };
-  const currently = resumeSections.currently?.content;
-  const currentlyText =
-    typeof currently === "string"
-      ? currently
-      : Array.isArray(currently)
-        ? currently.join(" ")
-        : null;
-
-  const stackTags = Array.from(
-    new Map(
-      projects.flatMap((p) => p.stack).map((tag) => [tag.value, tag]),
-    ).values(),
-  );
+  const stackTags = Array.from(new Set(projects.flatMap((p) => p.stack)));
 
   return (
     <Layout>
@@ -128,8 +109,7 @@ export default async function Index() {
               />
             </div>
             <section className="mb-6">
-              {typeof resumeSections.about.description === "string" &&
-                addEmailLink(resumeSections.about.description, email)}
+              {addEmailLink(intro, email)}
             </section>
             <div
               className="flex flex-wrap gap-2 pt-1 text-sm"
@@ -143,7 +123,7 @@ export default async function Index() {
                   size="icon"
                   asChild
                 >
-                  <a href={method.content}>
+                  <a href={method.url}>
                     <ContactMethodIcon
                       size={18}
                       method={method.title.toLowerCase()}
@@ -152,9 +132,9 @@ export default async function Index() {
                 </Button>
               ))}
             </div>
-            {currentlyText ? (
+            {currently ? (
               <div className="mt-8" data-sketch-label="status sticker">
-                <CurrentlyStamp text={currentlyText} />
+                <CurrentlyStamp text={currently} />
               </div>
             ) : null}
           </div>
@@ -173,22 +153,4 @@ export default async function Index() {
       </main>
     </Layout>
   );
-}
-
-async function getData() {
-  const db = await load();
-
-  const results = await Promise.all([
-    await new ContactMethodLoader(db).load(),
-    await new ResumeSectionLoader(db).stringify("about").stringify("currently").load(),
-    await new ProjectLoader(db).load(),
-  ]);
-
-  const [contactMethods, resumeSections, projects] = results;
-
-  return {
-    contactMethods,
-    resumeSections,
-    projects,
-  };
 }

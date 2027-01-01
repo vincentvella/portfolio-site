@@ -1,14 +1,12 @@
 import Layout from "@/components/Layout";
-import { BagLoader } from "@/lib/data-loaders/bag-loader";
+import { bags } from "@/content/bag";
 import { Metadata } from "next";
 import Link from "next/link";
-import { load } from "outstatic/server";
 import { BagBody } from "./BagBody";
 import { BagHero } from "./BagHero";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const db = await load();
-  const latest = await new BagLoader(db).loadLatest();
+  const latest = bags[0];
   const year = latest?.year ?? new Date().getFullYear();
   const description =
     latest?.tagline ??
@@ -32,9 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BagPage() {
-  const db = await load();
-  const loader = new BagLoader(db);
-  const all = await loader.loadAll();
+  const all = bags;
   const latest = all[0] ?? null;
   const archive = all.slice(1);
 

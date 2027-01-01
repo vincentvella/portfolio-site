@@ -1,8 +1,6 @@
 // https://nextjs.org/docs/api-reference/next.config.js/introduction
 /** @type {import('next/dist/next-server/server/config').NextConfig} */
 module.exports = {
-  // Outstatic reads its content from disk on each request, which Next can't see to bundle.
-  outputFileTracingIncludes: { "/**": ["./outstatic/content/**/*"] },
   images: {
     remotePatterns: [
       {
@@ -41,16 +39,6 @@ module.exports = {
           {
             key: "X-Frame-Options",
             value: "DENY",
-          },
-        ],
-      },
-      {
-        // The editor's image previews: only ever shown as images.
-        source: "/api/outstatic/media/:path*",
-        headers: [
-          {
-            key: "Content-Security-Policy",
-            value: "sandbox; default-src 'none'; style-src 'unsafe-inline'",
           },
         ],
       },

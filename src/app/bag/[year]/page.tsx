@@ -1,9 +1,8 @@
 import Layout from "@/components/Layout";
-import { BagLoader } from "@/lib/data-loaders/bag-loader";
+import { bags } from "@/content/bag";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { load } from "outstatic/server";
 import { BagBody } from "../BagBody";
 import { BagHero } from "../BagHero";
 
@@ -11,8 +10,7 @@ export async function generateMetadata(props: BagYearProps): Promise<Metadata> {
   const { year } = await props.params;
   const yearNum = Number(year);
   if (!Number.isInteger(yearNum)) return {};
-  const db = await load();
-  const bag = await new BagLoader(db).loadByYear(yearNum);
+  const bag = bags.find(({ year }) => year === yearNum);
   if (!bag) return {};
   const description =
     bag.tagline ??
@@ -44,12 +42,10 @@ export default async function BagYearPage(props: BagYearProps) {
   const yearNum = Number(year);
   if (!Number.isInteger(yearNum)) notFound();
 
-  const db = await load();
-  const loader = new BagLoader(db);
-  const bag = await loader.loadByYear(yearNum);
+  const bag = bags.find(({ year }) => year === yearNum);
   if (!bag) notFound();
 
-  const all = await loader.loadAll();
+  const all = bags;
   const isLatest = all[0]?.year === bag.year;
   const bagLd = {
     "@context": "https://schema.org",
@@ -94,7 +90,6 @@ export default async function BagYearPage(props: BagYearProps) {
 }
 
 export async function generateStaticParams() {
-  const db = await load();
-  const all = await new BagLoader(db).loadAll();
+  const all = bags;
   return all.map((bag) => ({ year: String(bag.year) }));
 }
