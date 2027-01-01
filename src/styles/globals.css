@@ -243,6 +243,16 @@
 
 /* diagonal hatch in soft white sits over the tape's accent color — gives
  * it a textured, tape-like surface instead of flat fill */
+/* Zipper teeth, in the text color. */
+@utility zipper {
+  height: 8px;
+  background-image: repeating-linear-gradient(
+    to right,
+    currentColor 0 3px,
+    transparent 3px 7px
+  );
+}
+
 .tape-hatch {
   background-image: repeating-linear-gradient(
     45deg,
@@ -307,6 +317,11 @@ html.sketch [data-company-logo] img {
 /* tape becomes white-on-white in sketch — replace the sheen overlay with
  * a diagonal hatch so it still reads as a piece of tape, and thicken
  * the outer dark outline since the clip-path strips any normal border */
+html.sketch [data-bag-tile] {
+  background-color: hsl(var(--background)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
 html.sketch [data-tape] {
   background-image: repeating-linear-gradient(
     45deg,

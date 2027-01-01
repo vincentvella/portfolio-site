@@ -69,8 +69,8 @@ export default async function BagYearPage(props: BagYearProps) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(bagLd) }}
       />
       <main id="main" className="flex min-h-screen flex-col items-center pb-4">
-        <div className="max-w-(--breakpoint-md) w-full px-4">
-          <BagHero year={bag.year} tagline={bag.tagline} />
+        <div className="max-w-(--breakpoint-lg) w-full px-4">
+          <BagHero bag={bag} />
           {!isLatest && (
             <p className="text-muted-foreground mb-6 text-sm">
               This is an archived edition.{" "}
@@ -78,7 +78,7 @@ export default async function BagYearPage(props: BagYearProps) {
                 href="/bag"
                 className="font-bold underline decoration-2 underline-offset-2"
               >
-                See the current bag →
+                See the current bag
               </Link>
             </p>
           )}

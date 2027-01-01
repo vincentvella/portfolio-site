@@ -4,6 +4,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { BagBody } from "./BagBody";
 import { BagHero } from "./BagHero";
+import { StampedHeader } from "@/components/StampedHeader";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [latest] = await getBags();
@@ -38,8 +39,8 @@ export default async function BagPage() {
     return (
       <Layout>
         <main id="main" className="flex min-h-screen flex-col items-center pb-4">
-          <div className="max-w-(--breakpoint-md) w-full px-4">
-            <BagHero year={new Date().getFullYear()} tagline="Coming soon." />
+          <div className="max-w-(--breakpoint-lg) w-full px-4">
+            <StampedHeader title="What's in my bag" subtitle="Coming soon" />
           </div>
         </main>
       </Layout>
@@ -67,8 +68,8 @@ export default async function BagPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(bagLd) }}
       />
       <main id="main" className="flex min-h-screen flex-col items-center pb-4">
-        <div className="max-w-(--breakpoint-md) w-full px-4">
-          <BagHero year={latest.year} tagline={latest.tagline} />
+        <div className="max-w-(--breakpoint-lg) w-full px-4">
+          <BagHero bag={latest} />
           <BagBody bag={latest} />
           {archive.length > 0 && (
             <section className="mt-16 mb-4 border-t-2 border-foreground pt-6">

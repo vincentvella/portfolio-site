@@ -57,13 +57,15 @@ export type ContactMethod = {
   url: string;
 };
 
+export type BagItem = { name: string; note?: string; href?: string };
+
 export type Bag = {
   year: number;
   tagline: string;
   intro: string;
   categories: {
     title: string;
-    items: { name: string; note?: string; href?: string }[];
+    items: BagItem[];
   }[];
 };
 
