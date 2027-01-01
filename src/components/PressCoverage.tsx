@@ -1,5 +1,4 @@
 import { getPress } from "@/lib/showcase";
-import Card from "./Card";
 import { FormattedDateString } from "./FormattedDateString";
 import Image from "next/image";
 
@@ -24,24 +23,16 @@ function publicationFromUrl(url: string): string {
 export const PressCoverage = async () => {
   const press = await getPress();
   return (
-    <Card
-      variant="neo"
-      className="mt-12 p-6"
+    <section
+      aria-labelledby="press"
+      className="mt-16"
       data-sketch-label="press coverage"
       data-sketch-label-dir="below"
     >
-      <Card.Header>
-        <div className="mb-6 flex items-center gap-2">
-          <span className="bg-secondary neo-border inline-flex h-9 w-9 items-center justify-center rounded-md text-lg">
-            📰
-          </span>
-          <h2 className="font-display text-2xl leading-none font-bold tracking-tight">
-            Press Coverage
-          </h2>
-        </div>
-      </Card.Header>
-      <Card.Content>
-        <ul className="grid gap-y-8 pt-2">
+      <h2 id="press" className="mb-8 text-3xl font-bold">
+        Press
+      </h2>
+      <ul className="grid gap-x-8 gap-y-10 md:grid-cols-2">
           {press.map((item, index) => {
             const { date, title, url, description, image } = item;
             const publication = publicationFromUrl(url);
@@ -65,7 +56,7 @@ export const PressCoverage = async () => {
               },
             };
             return (
-              <li key={url}>
+              <li key={url} className="text-pretty">
                 <script
                   type="application/ld+json"
                   dangerouslySetInnerHTML={{ __html: JSON.stringify(articleLd) }}
@@ -74,7 +65,7 @@ export const PressCoverage = async () => {
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`neo-border neo-shadow neo-press bg-card relative block ${tilt} rounded-sm p-4 pt-6 transition-transform duration-200 ease-out hover:[rotate:0deg]`}
+                  className={`neo-border neo-shadow neo-press bg-card relative block h-full ${tilt} rounded-sm p-4 pt-6`}
                 >
                   <span
                     aria-hidden
@@ -94,18 +85,11 @@ export const PressCoverage = async () => {
                       </div>
                     ) : null}
                     <div className="min-w-0 flex-1">
-                      <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-mono uppercase tracking-widest">
-                        {publication ? (
-                          <span className="neo-border bg-muted text-foreground rounded-sm px-1.5 py-0.5">
-                            {publication}
-                          </span>
-                        ) : null}
-                        <span className="text-muted-foreground">
-                          Filed{" "}
-                          <FormattedDateString date={date} />
-                        </span>
+                      <div className="text-muted-foreground mb-1.5 flex flex-wrap gap-x-3 text-sm tabular-nums">
+                        {publication ? <span>{publication}</span> : null}
+                        <FormattedDateString date={date} />
                       </div>
-                      <h3 className="font-display text-xl font-black leading-tight tracking-tight md:text-2xl">
+                      <h3 className="font-display text-xl font-bold leading-tight">
                         {title}
                       </h3>
                       <p className="text-muted-foreground mt-2 text-sm">
@@ -117,8 +101,7 @@ export const PressCoverage = async () => {
               </li>
             );
           })}
-        </ul>
-      </Card.Content>
-    </Card>
+      </ul>
+    </section>
   );
 };

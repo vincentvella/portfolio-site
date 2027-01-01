@@ -11,14 +11,14 @@ export function CurrentlyStamp({ text, className }: CurrentlyStampProps) {
       role="note"
       aria-label="What I'm currently working on"
       className={cn(
-        "neo-border neo-shadow bg-secondary text-secondary-foreground inline-flex max-w-full -rotate-2 items-start gap-3 rounded-md px-4 py-3",
+        "neo-border neo-shadow bg-secondary text-secondary-foreground inline-flex max-w-full -rotate-1 items-start gap-3 rounded-md px-4 py-3",
         className,
       )}
     >
-      <span className="font-display text-secondary-foreground/80 mt-0.5 shrink-0 text-xs font-black uppercase tracking-widest">
+      <span className="font-display shrink-0 text-base leading-snug font-bold">
         Now
       </span>
-      <p className="text-sm font-semibold leading-snug">{text}</p>
+      <p className="leading-snug font-medium">{text}</p>
     </div>
   );
 }

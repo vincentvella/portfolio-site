@@ -27,7 +27,7 @@ const TAPE_ROTATIONS_DEG = [-10, -6, -3, 3, 6, 10];
 
 const TAPE_X_OFFSETS_PX = [-6, -3, 0, 3, 6];
 
-const CARD_TILTS = ["-2deg", "-1deg", "1deg", "2deg"];
+const CARD_TILTS = ["-1deg", "-0.5deg", "0.5deg", "1deg"];
 
 function hash(slug: string): number {
   let h = 0;
@@ -49,16 +49,17 @@ export default async function Projects() {
       <main id="main" className="flex min-h-screen flex-col items-center pb-4">
         <div className="max-w-(--breakpoint-lg) w-full px-4">
           <StampedHeader
-            stamp="Projects"
             title="Projects"
-            subtitle="Things I've built, broken, and shipped."
+            subtitle="Things I've built, broken, and shipped"
           />
           <div
             className="grid gap-x-10 gap-y-14 sm:grid-cols-2"
             data-sketch-label="projects grid"
             data-sketch-label-dir="below"
           >
-            {sortedProjects.map((project) => {
+            {sortedProjects.map((project, index) => {
+              // The newest one leads, twice as wide.
+              const leads = index === 0;
               const seed = hash(project.slug);
               const tilt = CARD_TILTS[seed % CARD_TILTS.length];
               const tapeRip = TAPE_RIPS[(seed >> 2) % TAPE_RIPS.length];
@@ -71,10 +72,10 @@ export default async function Projects() {
                 <Link
                   key={project.slug}
                   href={`projects/${project.slug}`}
-                  className="group block"
-                  style={{ rotate: tilt }}
+                  className={leads ? "block sm:col-span-2" : "block"}
+                  style={{ rotate: leads ? undefined : tilt }}
                 >
-                  <article className="neo-border neo-shadow-lg neo-press bg-card relative rounded-sm p-3 pb-6 transition-transform duration-200 ease-out group-hover:[rotate:0deg]">
+                  <article className="neo-border neo-shadow-lg neo-press bg-card relative rounded-sm p-3 pb-6">
                     <span
                       aria-hidden
                       data-tape
@@ -84,11 +85,11 @@ export default async function Projects() {
                         rotate: `${tapeRotationDeg}deg`,
                       }}
                     />
-                    <div className="bg-muted relative aspect-[4/3] w-full overflow-hidden">
+                    <div className={`neo-border relative w-full overflow-hidden ${leads ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]"} ${ACCENT_BG[project.color]}`}>
                       {project.image ? (
                         project.image.width < project.image.height ? (
-                          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-zinc-100 to-zinc-200 dark:from-zinc-800 dark:to-zinc-900 p-3">
-                            <div className="neo-border relative aspect-[9/19.5] h-[92%] overflow-hidden rounded-[14%/6%] bg-card shadow-[0_18px_50px_-10px_rgba(0,0,0,0.4)]">
+                          <div className="flex h-full w-full items-center justify-center p-3">
+                            <div className="neo-border relative aspect-[9/19.5] h-[92%] overflow-hidden rounded-[14%/6%] bg-card">
                               <span
                                 aria-hidden
                                 className="bg-foreground/30 absolute left-1/2 top-[2.5%] z-10 h-[2.5%] w-[34%] -translate-x-1/2 rounded-full"
@@ -104,10 +105,11 @@ export default async function Projects() {
                           </div>
                         ) : (
                           <Image
-                            className="object-cover"
+                            className="object-cover object-top"
                             src={project.image.src}
                             alt={`Cover for ${project.title}`}
-                            sizes="(max-width: 640px) 100vw, 400px"
+                            sizes={leads ? "(max-width: 1024px) 100vw, 1000px" : "(max-width: 640px) 100vw, 480px"}
+                            priority={leads}
                             fill
                           />
                         )
@@ -124,10 +126,10 @@ export default async function Projects() {
                       )}
                     </div>
                     <div className="mt-4 px-1">
-                      <h2 className="font-display text-2xl font-bold leading-tight tracking-tight">
+                      <h2 className="text-2xl font-bold leading-tight">
                         {project.title}
                       </h2>
-                      <p className="text-muted-foreground mt-1 text-sm leading-snug">
+                      <p className="text-muted-foreground mt-1 leading-snug">
                         {project.description}
                       </p>
                     </div>

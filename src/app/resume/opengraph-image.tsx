@@ -37,8 +37,6 @@ export default async function ResumeOg() {
                 display: "flex",
                 fontSize: 28,
                 fontWeight: 800,
-                letterSpacing: 6,
-                textTransform: "uppercase",
                 opacity: 0.85,
               }}
             >
@@ -80,8 +78,6 @@ export default async function ResumeOg() {
                 display: "flex",
                 fontSize: 22,
                 fontWeight: 700,
-                letterSpacing: 4,
-                textTransform: "uppercase",
                 opacity: 0.8,
                 marginTop: 4,
               }}

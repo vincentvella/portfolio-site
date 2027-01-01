@@ -1,7 +1,5 @@
 import Image from "next/image";
-import Card from "./Card";
 import { getCareerYears, getCompanies } from "@/lib/showcase";
-import { Fragment } from "react";
 
 const MONTH_NAMES = [
   "Jan",
@@ -18,128 +16,82 @@ const MONTH_NAMES = [
   "Dec",
 ];
 
-function formatDate(date?: string) {
-  if (!date) return "Present";
+function formatDate(date: string) {
   const [m, y] = date.split("/").map(Number);
   return `${MONTH_NAMES[m - 1]} ${y}`;
 }
 
-export const ProfessionalTLDR: React.FC = async ({}) => {
+function monthsBetween(start: string, end?: string) {
+  const count = (date: string) => {
+    const [month, year] = date.split("/").map(Number);
+    return year * 12 + month;
+  };
+  const now = new Date();
+  return (
+    count(end ?? `${now.getMonth() + 1}/${now.getFullYear()}`) - count(start)
+  );
+}
+
+const COLORS = ["bg-primary", "bg-accent", "bg-secondary", "bg-brand-violet"];
+
+/** Each company is as wide as the time spent there. */
+export const ProfessionalTLDR: React.FC = async () => {
   const companies = await getCompanies();
   const careerYears = await getCareerYears();
   const totalRoles = companies.reduce((sum, { jobs }) => sum + jobs.length, 0);
 
   return (
-    <Card
-      variant="neo"
-      className="mt-12 p-6"
+    <section
+      aria-labelledby="track-record"
+      className="mt-16"
       data-sketch-label="professional summary"
       data-sketch-label-dir="below"
     >
-      <Card.Header>
-        <div className="mb-4 flex items-center gap-2">
-          <span className="bg-accent neo-border inline-flex h-9 w-9 items-center justify-center rounded-md text-lg">
-            💼
-          </span>
-          <h2 className="font-display text-2xl leading-none font-bold tracking-tight">
-            Track Record
-          </h2>
-        </div>
-      </Card.Header>
-      <Card.Content>
-        <div className="mb-6 grid grid-cols-3 gap-3">
-          <div className="neo-border bg-primary text-primary-foreground rounded-md px-3 py-3 text-center">
-            <div className="font-display text-3xl font-black leading-none tracking-tight md:text-4xl">
-              {careerYears}+
-            </div>
-            <div className="mt-1 text-[10px] font-bold uppercase tracking-widest md:text-xs">
-              Years
-            </div>
-          </div>
-          <div className="neo-border bg-secondary text-secondary-foreground rounded-md px-3 py-3 text-center">
-            <div className="font-display text-3xl font-black leading-none tracking-tight md:text-4xl">
-              {companies.length}
-            </div>
-            <div className="mt-1 text-[10px] font-bold uppercase tracking-widest md:text-xs">
-              Companies
-            </div>
-          </div>
-          <div className="neo-border bg-brand-violet rounded-md px-3 py-3 text-center text-zinc-950">
-            <div className="font-display text-3xl font-black leading-none tracking-tight md:text-4xl">
-              {totalRoles}
-            </div>
-            <div className="mt-1 text-[10px] font-bold uppercase tracking-widest md:text-xs">
-              Roles
-            </div>
-          </div>
-        </div>
-
-        <ol className="border-foreground relative ml-3 border-l-4 pl-6">
-          {companies.map(({ name, jobs }, i) => {
-            const [{ end }] = jobs;
-            const { color, logo, start } = jobs.at(-1)!;
-            return (
-              <Fragment key={name}>
-                <li
-                  className={`relative ${i !== 0 ? "mt-6" : ""}`}
+      <h2 id="track-record" className="text-3xl font-bold">
+        Track record
+      </h2>
+      <p className="text-muted-foreground mt-2 mb-5 text-lg">
+        {careerYears}+ years, {companies.length} companies, {totalRoles} roles
+      </p>
+      <ol className="neo-border neo-shadow-lg flex flex-col overflow-hidden rounded-md text-zinc-950 md:flex-row-reverse">
+        {companies.map(({ name, jobs }, i) => {
+          const { end } = jobs[0];
+          const { color, logo, start } = jobs.at(-1)!;
+          return (
+            <li
+              key={name}
+              style={{ flexGrow: monthsBetween(start, end) }}
+              className={`border-foreground flex basis-0 flex-col gap-4 p-4 max-md:not-first:border-t-2 md:min-w-52 md:not-last:border-l-2 ${COLORS[i % COLORS.length]}`}
+            >
+              <div className="flex items-center gap-3">
+                <div
+                  data-company-logo
+                  className="neo-border relative size-12 shrink-0 rounded-md"
+                  style={{ backgroundColor: color }}
                 >
-                  <span
-                    aria-hidden
-                    className="neo-border absolute -left-[2.1rem] top-1.5 h-4 w-4 rounded-sm"
-                    style={{ backgroundColor: color }}
+                  <Image
+                    className="p-1"
+                    src={logo}
+                    alt=""
+                    style={{ objectFit: "contain" }}
+                    sizes="48px"
+                    fill
                   />
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="flex flex-row gap-3">
-                      <div
-                        data-company-logo
-                        className="neo-border relative h-14 w-14 min-w-14 rounded-md"
-                        style={{ backgroundColor: color }}
-                      >
-                        <Image
-                          className="p-1"
-                          src={logo}
-                          alt={`${name} Logo`}
-                          style={{ objectFit: "contain" }}
-                          sizes="3.3vw"
-                          fill
-                          priority
-                        />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-display text-xl font-bold tracking-tight">
-                            {name}
-                          </h3>
-                          {!end ? (
-                            <span className="neo-border bg-primary text-primary-foreground rounded-sm px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-widest">
-                              Current
-                            </span>
-                          ) : null}
-                        </div>
-                        <p className="text-muted-foreground mt-0.5 text-sm font-mono tabular-nums md:hidden">
-                          {formatDate(end)} ← {formatDate(start)}
-                        </p>
-                        <p className="mt-1 whitespace-break-spaces text-sm">
-                          {jobs
-                            .map(({ title }) => title)
-                            .reverse()
-                            .join(" → ")}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-muted-foreground hidden text-right font-mono text-xs tabular-nums md:block">
-                      {formatDate(end)}
-                      <br />
-                      ↑<br />
-                      {formatDate(start)}
-                    </div>
-                  </div>
-                </li>
-              </Fragment>
-            );
-          })}
-        </ol>
-      </Card.Content>
-    </Card>
+                </div>
+                <h3 className="text-xl leading-tight font-bold">{name}</h3>
+              </div>
+              <ul className="grow text-sm font-semibold">
+                {jobs.map(({ title }) => (
+                  <li key={title}>{title}</li>
+                ))}
+              </ul>
+              <p className="text-sm tabular-nums">
+                {formatDate(start)} to {end ? formatDate(end) : "now"}
+              </p>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
   );
 };

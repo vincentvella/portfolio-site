@@ -14,8 +14,8 @@
 }
 
 @theme {
-  --font-sans: var(--font-inter);
-  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-archivo);
+  --font-display: var(--font-archivo);
 
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
@@ -73,7 +73,7 @@
 
 @layer base {
   :root {
-    --background: 48 33% 97%;
+    --background: 207 15% 88%;
     --foreground: 0 0% 7%;
 
     --card: 0 0% 100%;
@@ -88,8 +88,8 @@
     --secondary: 0 100% 71%;
     --secondary-foreground: 0 0% 7%;
 
-    --muted: 48 20% 92%;
-    --muted-foreground: 0 0% 32%;
+    --muted: 207 15% 82%;
+    --muted-foreground: 0 0% 28%;
 
     --accent: 172 53% 55%;
     --accent-foreground: 0 0% 7%;
@@ -138,24 +138,17 @@
 @layer base {
   body {
     @apply bg-background text-foreground;
-    background-image:
-      linear-gradient(
-        to right,
-        hsl(var(--border) / 0.06) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        hsl(var(--border) / 0.06) 1px,
-        transparent 1px
-      );
-    background-size: 32px 32px;
   }
   h1,
   h2,
   h3 {
-    font-family: var(--font-display), var(--font-inter), sans-serif;
     letter-spacing: -0.02em;
+  }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-stretch: 118%;
   }
 }
 
@@ -188,31 +181,23 @@
   }
 }
 
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(var(--marquee-distance, -50%)); }
-}
-
-@utility no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  &::-webkit-scrollbar {
-    display: none;
+/* A key on the home page's pad: it stands on its own side wall, and goes down when pressed. */
+@utility keycap {
+  border: 2px solid rgb(9 9 11);
+  box-shadow: 0 7px 0 0 rgb(9 9 11);
+  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
+  &:hover {
+    transform: translateY(2px);
+    box-shadow: 0 5px 0 0 rgb(9 9 11);
   }
-}
-
-@keyframes avatar-pulse {
-  0%, 100% { transform: translate(8px, 8px); }
-  50% { transform: translate(11px, 11px); }
-}
-
-.avatar-shadow {
-  animation: avatar-pulse 3.2s ease-in-out infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .avatar-shadow {
-    animation: none !important;
+  &:active,
+  &[data-down] {
+    transform: translateY(6px);
+    box-shadow: 0 1px 0 0 rgb(9 9 11);
+  }
+  &:focus-visible {
+    outline: 3px solid rgb(9 9 11);
+    outline-offset: 2px;
   }
 }
 
@@ -288,19 +273,9 @@
   );
 }
 
-/* push-pin: glossy dome with a highlight, a small drop-shadow for the
- * "pinned to a corkboard" feel. Color comes from background-color set
- * on the element, the radial-gradient adds the dome highlight on top */
+/* A flat pin head. Its color is the element's background. */
 .push-pin {
-  background-image: radial-gradient(
-    circle at 30% 30%,
-    rgb(255 255 255 / 0.85) 0%,
-    rgb(255 255 255 / 0.25) 22%,
-    transparent 50%
-  );
-  box-shadow:
-    0 0 0 2px hsl(var(--border)),
-    1px 2px 0 hsl(var(--border) / 0.6);
+  box-shadow: 0 0 0 2px hsl(var(--border));
 }
 
 /* sketch-mode push-pin: white dome reads as nothing — swap to a filled
@@ -311,12 +286,6 @@ html.sketch .push-pin {
   box-shadow:
     0 0 0 1.5px hsl(var(--background)),
     0 0 0 3px hsl(var(--foreground)) !important;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-\[marquee_45s_linear_infinite\] {
-    animation: none !important;
-  }
 }
 
 /* ─────────────────────────── Sketch mode ─────────────────────────── */
@@ -438,6 +407,10 @@ html.sketch [data-sketch-label][data-sketch-label-dir="below"]::after {
   left: 50%;
   transform: translateX(-50%);
   content: "↑ " attr(data-sketch-label);
+}
+
+html.sketch .keycap {
+  border-style: dashed;
 }
 
 /* keep cursor-tracking off in sketch mode */

@@ -1,5 +1,5 @@
 import { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Archivo } from "next/font/google";
 
 import "../styles/globals.css";
 import { CursorShadowTracker } from "@/components/CursorShadowTracker";
@@ -7,15 +7,11 @@ import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 import { Providers } from "./providers";
 import { getProfile } from "@/lib/showcase";
 
-const inter = Inter({
+// One family: normal width for reading, wide for headings and keycaps.
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-inter",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-space-grotesk",
-  weight: ["500", "600", "700"],
+  variable: "--font-archivo",
+  axes: ["wdth"],
 });
 
 const description =
@@ -90,7 +86,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8f1" },
+    { media: "(prefers-color-scheme: light)", color: "#dce1e5" },
     { media: "(prefers-color-scheme: dark)", color: "#131313" },
   ],
 };
@@ -113,7 +109,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning={true}
-        className={`${inter.variable} ${spaceGrotesk.variable} font-sans`}
+        className={`${archivo.variable} font-sans`}
       >
         <CursorShadowTracker />
         <WebVitalsReporter />

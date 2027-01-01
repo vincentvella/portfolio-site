@@ -17,14 +17,14 @@ const Header: React.FC<HeaderProps> = ({
     <nav
       aria-label="Primary"
       className={cn(
-        "layout grid grid-cols-[1fr_auto_1fr] items-center gap-2 p-3 sm:gap-3 sm:p-4 md:p-6",
+        "layout grid grid-cols-[1fr_auto_1fr] items-center gap-2 p-3 max-[374px]:px-2 sm:gap-3 sm:p-4 md:p-6",
         className,
       )}
     >
       <Link
         href="/"
         aria-label="Home"
-        className="neo-border neo-shadow neo-press bg-secondary text-secondary-foreground inline-flex w-fit items-center justify-center justify-self-start rounded-md px-2.5 py-1.5 font-display text-base font-bold leading-none tracking-tight"
+        className="neo-border neo-shadow neo-press bg-secondary text-secondary-foreground inline-flex w-fit items-center justify-center justify-self-start h-10 rounded-md px-3 max-[374px]:px-2 font-display text-base font-bold leading-none"
       >
         VV
       </Link>

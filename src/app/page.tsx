@@ -1,21 +1,27 @@
 import Layout from "../components/Layout";
 import Image from "next/image";
-import { Button } from "@/components/Button";
-import { ContactMethodIcon } from "@/components/ContactMethodIcon";
 import { CurrentlyStamp } from "@/components/CurrentlyStamp";
 import { ProfessionalTLDR } from "@/components/ProfessionalTLDR";
 import { PressCoverage } from "@/components/PressCoverage";
-import { RoleCycler } from "@/components/RoleCycler";
-import { StackMarquee } from "@/components/StackMarquee";
+import { Keypad, type PadKey } from "@/components/Keypad";
+import { StackList } from "@/components/StackList";
 import { getProfile, getProjects } from "@/lib/showcase";
 
-const ROLES = [
-  "Lead Software Engineer",
-  "Mobile App Developer",
-  "Indie Maker",
-  "Coffee Tinkerer",
-  "Terminal Hacker",
+const PAGES: PadKey[] = [
+  { letter: "P", label: "Projects", href: "/projects", wide: true, color: "bg-primary" },
+  { letter: "B", label: "Bag", href: "/bag", color: "bg-primary" },
+  { letter: "R", label: "Resume", href: "/resume", color: "bg-primary" },
 ];
+
+// The kinds of contact the board offers, in the order they fill the pad.
+const CONTACT_KEYS: Record<string, Omit<PadKey, "href">> = {
+  Email: { letter: "E", label: "Email", color: "bg-secondary" },
+  Phone: { letter: "C", label: "Call", color: "bg-white" },
+  Github: { letter: "G", label: "GitHub", color: "bg-white" },
+  X: { letter: "X", label: "X", color: "bg-white" },
+  Linkedin: { letter: "L", label: "LinkedIn", wide: true, color: "bg-white" },
+  Vellapps: { letter: "V", label: "Vellapps", wide: true, color: "bg-accent" },
+};
 
 function addEmailLink(description: string, email: string | undefined) {
   const [preface, ending] = description.split("[email]");
@@ -67,6 +73,12 @@ export default async function Index() {
     inLanguage: "en-US",
     author: { "@id": "https://vincevella.com/#vince" },
   };
+  const keys = [
+    ...PAGES,
+    ...contactMethods.flatMap(({ title, url }) =>
+      CONTACT_KEYS[title] ? [{ ...CONTACT_KEYS[title], href: url }] : [],
+    ),
+  ];
   const stackTags = Array.from(new Set(projects.flatMap((p) => p.stack)));
 
   return (
@@ -80,76 +92,47 @@ export default async function Index() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }}
       />
       <main id="main" className="flex min-h-screen flex-col items-center">
-        <div className="max-w-(--breakpoint-md) w-full px-4">
-          <div className="mt-12 flex w-full flex-col">
-            <div
-              className="relative mb-6 inline-block w-fit"
-              data-sketch-label="hero photo"
-            >
-              <div className="bg-accent neo-border avatar-shadow absolute inset-0 rounded-full" />
-              <Image
-                className="neo-border bg-card relative rounded-full"
-                src="/images/avatar-illustration.jpeg"
-                alt="Vince Vella, illustrated portrait"
-                width={120}
-                height={120}
-                priority
-              />
-            </div>
-            <h1
-              className="font-display mb-2 text-5xl font-bold tracking-tight md:text-6xl"
-              data-sketch-label="name (h1)"
-            >
-              Vincent Vella
-            </h1>
-            <div data-sketch-label="rotating roles">
-              <RoleCycler
-                roles={ROLES}
-                className="text-muted-foreground mb-4"
-              />
-            </div>
-            <section className="mb-6">
-              {addEmailLink(intro, email)}
-            </section>
-            <div
-              className="flex flex-wrap gap-2 pt-1 text-sm"
-              data-sketch-label="contact methods"
-            >
-              {contactMethods.map((method) => (
-                <Button
-                  aria-label={method.title.toLowerCase()}
-                  key={method.title.toLowerCase()}
-                  variant="outline"
-                  size="icon"
-                  asChild
+        <div className="max-w-(--breakpoint-lg) w-full px-4 pb-16">
+          <div className="mt-6 grid items-center gap-x-12 gap-y-10 md:mt-12 md:grid-cols-[1.15fr_1fr]">
+            <div>
+              <div className="flex items-center gap-4">
+                <Image
+                  className="neo-border neo-shadow bg-accent rounded-md"
+                  src="/images/avatar-illustration.jpeg"
+                  alt="Vince Vella, illustrated portrait"
+                  width={88}
+                  height={88}
+                  priority
+                  data-sketch-label="hero photo"
+                />
+                <p
+                  className="text-muted-foreground max-w-60 leading-snug font-medium"
+                  data-sketch-label="roles"
                 >
-                  <a href={method.url}>
-                    <ContactMethodIcon
-                      size={18}
-                      method={method.title.toLowerCase()}
-                    />
-                  </a>
-                </Button>
-              ))}
-            </div>
-            {currently ? (
-              <div className="mt-8" data-sketch-label="status sticker">
-                <CurrentlyStamp text={currently} />
+                  Lead software engineer, mobile app developer, indie maker,
+                  coffee tinkerer, terminal hacker
+                </p>
               </div>
-            ) : null}
+              <h1
+                className="mt-6 mb-5 text-6xl leading-[0.9] font-bold md:text-[5.25rem]"
+                data-sketch-label="name (h1)"
+                data-sketch-label-dir="below"
+              >
+                Vincent Vella
+              </h1>
+              {addEmailLink(intro, email)}
+            </div>
+            <Keypad keys={keys} />
           </div>
+          {currently ? (
+            <div className="mt-12" data-sketch-label="status sticker">
+              <CurrentlyStamp text={currently} />
+            </div>
+          ) : null}
           <ProfessionalTLDR />
+          {stackTags.length > 0 ? <StackList tags={stackTags} /> : null}
           <PressCoverage />
         </div>
-        {stackTags.length > 0 ? (
-          <div
-            className="mt-12 w-full"
-            data-sketch-label="tech marquee"
-            data-sketch-label-dir="below"
-          >
-            <StackMarquee tags={stackTags} />
-          </div>
-        ) : null}
       </main>
     </Layout>
   );

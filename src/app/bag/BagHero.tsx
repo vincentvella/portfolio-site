@@ -21,11 +21,11 @@ export function BagHero({ year, tagline }: BagHeroProps) {
       <div
         className={`neo-border neo-shadow-lg relative rounded-md px-6 py-8 md:px-10 md:py-12 ${accent.bg} ${accent.ink}`}
       >
-        <span className="font-display block text-sm font-bold uppercase tracking-[0.2em] opacity-80">
+        <span className="font-display block text-xl font-bold">
           What's in my bag
         </span>
         <div className="mt-2 flex items-end gap-4">
-          <h1 className="font-display text-7xl font-black leading-none tracking-tighter md:text-9xl">
+          <h1 className="font-display text-7xl font-bold leading-none md:text-9xl">
             {year}
           </h1>
         </div>

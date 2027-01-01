@@ -4,12 +4,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/classname";
 
 const badgeVariants = cva(
-  "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold font-mono transition-colors focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 text-nowrap",
+  "inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold transition-colors focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 text-nowrap",
   {
     variants: {
       look: {
         flat: "border border-transparent bg-muted text-foreground hover:bg-muted/70",
-        neo: "border-2 border-foreground rounded-sm uppercase tracking-tight font-bold",
+        neo: "border-2 border-foreground rounded-sm font-semibold",
       },
       variant: {
         default: "",

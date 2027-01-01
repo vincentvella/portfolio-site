@@ -24,9 +24,9 @@ export const HeaderText: React.FC<HeaderLinkProps> = ({ text, link }) => {
       href={link}
       aria-current={isSelected ? "page" : undefined}
       className={cn(
-        "neo-border neo-press focus-visible:ring-ring relative inline-flex items-center justify-center rounded-md px-2 py-1 text-xs font-bold uppercase tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:px-3 sm:py-1.5 sm:text-sm",
+        "neo-border neo-shadow neo-press focus-visible:ring-ring relative inline-flex h-10 items-center justify-center rounded-md max-[374px]:px-1.5 max-[374px]:text-xs px-2.5 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 sm:px-4",
         isSelected
-          ? "bg-primary text-primary-foreground neo-shadow"
+          ? "bg-primary text-primary-foreground"
           : "bg-card text-foreground hover:bg-muted",
       )}
     >

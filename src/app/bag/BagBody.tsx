@@ -29,7 +29,7 @@ export function BagBody({ bag }: Props) {
             <header
               className={`border-b-2 border-foreground px-5 py-3 ${accent.bg} ${accent.ink}`}
             >
-              <h2 className="font-display text-xl font-bold uppercase tracking-tight md:text-2xl">
+              <h2 className="text-xl font-bold md:text-2xl">
                 {category.title}
               </h2>
             </header>

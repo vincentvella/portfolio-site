@@ -20,10 +20,10 @@ export default function GlobalError({
     >
       <div className="max-w-(--breakpoint-md) w-full px-4">
         <div className="neo-border neo-shadow-lg bg-card mt-8 rounded-md px-6 py-10 md:px-12 md:py-12">
-          <span className="font-display block text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="font-display block text-lg font-bold text-muted-foreground">
             Something broke
           </span>
-          <h1 className="font-display mt-2 text-5xl font-black leading-none tracking-tighter md:text-6xl">
+          <h1 className="font-display mt-2 text-5xl font-bold leading-none  md:text-6xl">
             Sorry about that.
           </h1>
           <p className="mt-6 max-w-prose text-base font-medium md:text-lg">
@@ -39,13 +39,13 @@ export default function GlobalError({
             <button
               type="button"
               onClick={reset}
-              className="neo-border neo-shadow neo-press bg-primary text-primary-foreground inline-flex items-center rounded-md px-4 py-2 text-sm font-bold uppercase tracking-wide"
+              className="neo-border neo-shadow neo-press bg-primary text-primary-foreground inline-flex items-center rounded-md px-4 py-2 text-sm font-bold"
             >
               Try again
             </button>
             <a
               href="/"
-              className="neo-border neo-shadow neo-press bg-card text-foreground inline-flex items-center rounded-md px-4 py-2 text-sm font-bold uppercase tracking-wide"
+              className="neo-border neo-shadow neo-press bg-card text-foreground inline-flex items-center rounded-md px-4 py-2 text-sm font-bold"
             >
               Take me home
             </a>

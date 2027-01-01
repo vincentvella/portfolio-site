@@ -43,13 +43,6 @@ const ACCENT_BG: Record<AccentColor, string> = {
   "brand-violet": "bg-brand-violet text-zinc-950",
 };
 
-const ACCENT_DIVIDER: Record<AccentColor, string> = {
-  primary: "bg-primary",
-  accent: "bg-accent",
-  secondary: "bg-secondary",
-  "brand-violet": "bg-brand-violet",
-};
-
 export default async function Project(props: ProjectProps) {
   const { slug } = await props.params;
   const project = await getProject(slug);
@@ -98,7 +91,7 @@ export default async function Project(props: ProjectProps) {
           <div
             className={`neo-border neo-shadow mt-8 rounded-md px-6 py-5 ${ACCENT_BG[color]}`}
           >
-            <h1 className="font-display text-4xl font-bold tracking-tight md:text-5xl">
+            <h1 className="text-4xl font-bold md:text-6xl">
               {project.title}
             </h1>
             <p className="mt-2 text-base font-medium md:text-lg">
@@ -107,7 +100,7 @@ export default async function Project(props: ProjectProps) {
           </div>
           {image && image.width < image.height ? (
             <div className="mx-auto mt-8 flex justify-center">
-              <div className="neo-border relative h-[560px] aspect-[9/19.5] overflow-hidden rounded-[14%/6%] bg-card shadow-[0_25px_60px_-15px_rgba(0,0,0,0.45)]">
+              <div className="neo-border relative h-[560px] aspect-[9/19.5] overflow-hidden rounded-[14%/6%] bg-card neo-shadow-lg">
                 <span
                   aria-hidden
                   className="bg-foreground/30 absolute left-1/2 top-[2.5%] z-10 h-[2.5%] w-[34%] -translate-x-1/2 rounded-full"
@@ -136,16 +129,13 @@ export default async function Project(props: ProjectProps) {
               />
             </div>
           ) : null}
-          <section className="grow py-6 leading-relaxed">
-            <p>{project.details.join("\n\n")}</p>
+          <section className="max-w-prose grow space-y-4 py-8 text-lg leading-relaxed">
+            {project.details.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           </section>
           <section>
-            <div className="flex items-center gap-3">
-              <h3 className="font-display text-xl font-bold">Stack</h3>
-              <div
-                className={`h-1.5 flex-1 ${ACCENT_DIVIDER[color]} neo-border`}
-              />
-            </div>
+            <h2 className="text-xl font-bold">Stack</h2>
             <ul className="mt-3 flex flex-row flex-wrap gap-2">
               {project.stack.map((item) => (
                 <li key={item}>

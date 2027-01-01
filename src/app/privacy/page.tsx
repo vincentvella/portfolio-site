@@ -32,10 +32,10 @@ export default function PrivacyPage() {
       >
         <div className="max-w-(--breakpoint-md) w-full px-4">
           <div className="neo-border neo-shadow-lg bg-card mt-8 mb-10 rounded-md px-6 py-8 md:px-10 md:py-10">
-            <span className="font-display block text-sm font-bold uppercase tracking-[0.2em] text-muted-foreground">
+            <span className="font-display block text-lg font-bold text-muted-foreground">
               The fine print
             </span>
-            <h1 className="font-display mt-2 text-5xl font-black leading-none tracking-tighter md:text-6xl">
+            <h1 className="font-display mt-2 text-5xl font-bold leading-none  md:text-6xl">
               Privacy
             </h1>
             <p className="text-muted-foreground mt-4 text-base font-medium">
