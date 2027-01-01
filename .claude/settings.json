@@ -1,0 +1,20 @@
+{
+  "enabledPlugins": {
+    "hallmark@hallmark": true,
+    "emil@emilkowalski": true
+  },
+  "extraKnownMarketplaces": {
+    "hallmark": {
+      "source": {
+        "source": "github",
+        "repo": "nutlope/hallmark"
+      }
+    },
+    "emilkowalski": {
+      "source": {
+        "source": "github",
+        "repo": "emilkowalski/skills"
+      }
+    }
+  }
+}
