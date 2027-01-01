@@ -1,7 +1,7 @@
 import Layout from "@/components/Layout";
 import { Metadata } from "next";
 
-const LAST_UPDATED = "May 5, 2026";
+const LAST_UPDATED = "January 1, 2027";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -55,21 +55,21 @@ export default function PrivacyPage() {
                 Analytics
               </h2>
               <p>
-                I run a self-hosted instance of{" "}
+                This site counts page views, errors and page-load timings with{" "}
                 <a
-                  href="https://umami.is"
+                  href="https://posthog.com/privacy"
                   target="_blank"
                   rel="noreferrer"
                   className="font-bold underline decoration-2 underline-offset-2 hover:decoration-primary"
                 >
-                  Umami
-                </a>{" "}
-                at <code>umami.vellapps.dev</code> to count page views and see
-                which sections of the site people read. Umami records the page
-                URL, the referring URL, your country (derived from IP, then
-                discarded), browser, and device type. It does not set cookies,
-                does not fingerprint you, and does not share data with any
-                third party. The data lives on infrastructure I own.
+                  PostHog
+                </a>
+                , which stores them for me. It gets the page&apos;s address,
+                the site that sent you, and your browser, system and screen
+                size. Your IP address reaches PostHog when a page is counted,
+                but I&apos;ve set it not to keep the address or work out your
+                location from it. It sets no cookies, stores nothing in your
+                browser, and skips browsers that ask not to be tracked.
               </p>
             </section>
 

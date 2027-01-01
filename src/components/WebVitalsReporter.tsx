@@ -1,22 +1,12 @@
 "use client";
 
 import { useReportWebVitals } from "next/web-vitals";
-
-declare global {
-  interface Window {
-    umami?: {
-      track: (
-        eventName: string,
-        eventData?: Record<string, string | number | boolean>,
-      ) => void;
-    };
-  }
-}
+import posthog from "posthog-js";
 
 export function WebVitalsReporter() {
   useReportWebVitals((metric) => {
-    if (typeof window === "undefined" || !window.umami) return;
-    window.umami.track("web-vital", {
+    if (!posthog.__loaded) return; // instrumentation-client.ts starts it on the real site only
+    posthog.capture("web-vital", {
       name: metric.name,
       value: Math.round(
         metric.name === "CLS" ? metric.value * 1000 : metric.value,

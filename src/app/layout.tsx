@@ -100,12 +100,6 @@ export default function RootLayout({
     <html suppressHydrationWarning={true} lang="en">
       <head>
         <meta name="darkreader-lock" />
-        <script
-          defer
-          src="/_/u.js"
-          data-website-id="b78a678b-8758-4370-8690-078104b4fcc8"
-          data-host-url="/_/u"
-        ></script>
       </head>
       <body
         suppressHydrationWarning={true}
