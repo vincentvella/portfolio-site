@@ -1,7 +1,8 @@
 name: Deploy site
 
 # Deploys www.vincevella.com on every push to main, because the content editor at
-# /outstatic saves by committing there. Can also be started by hand. The site is built
+# /outstatic saves by committing there. Pushes that only touch .claude/ are skipped.
+# Can also be started by hand. The site is built
 # here and uploaded prebuilt, so Vercel spends no build minutes. vercel.json turns
 # Vercel's own git deploys off.
 #
@@ -11,6 +12,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
+    paths-ignore: [".claude/**"]
   workflow_dispatch:
 
 permissions:
