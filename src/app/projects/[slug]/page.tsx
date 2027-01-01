@@ -1,3 +1,4 @@
+import { withCode } from "@/lib/withCode";
 import Layout from "@/components/Layout";
 import { Badge } from "@/components/Badge";
 import { type AccentColor, getProject, getProjects } from "@/lib/showcase";
@@ -131,7 +132,7 @@ export default async function Project(props: ProjectProps) {
           ) : null}
           <section className="max-w-prose grow space-y-4 py-8 text-lg leading-relaxed">
             {project.details.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <p key={paragraph}>{withCode(paragraph)}</p>
             ))}
           </section>
           <section>

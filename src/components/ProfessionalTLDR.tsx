@@ -1,25 +1,6 @@
 import Image from "next/image";
+import { formatSpan } from "@/lib/dates";
 import { getCareerYears, getCompanies } from "@/lib/showcase";
-
-const MONTH_NAMES = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-
-function formatDate(date: string) {
-  const [m, y] = date.split("/").map(Number);
-  return `${MONTH_NAMES[m - 1]} ${y}`;
-}
 
 function monthsBetween(start: string, end?: string) {
   const count = (date: string) => {
@@ -114,7 +95,7 @@ export const ProfessionalTLDR: React.FC = async () => {
               <div className="text-sm tabular-nums">
                 <p className="font-semibold">{formatMonths(months)}</p>
                 <p>
-                  {formatDate(start)} to {end ? formatDate(end) : "now"}
+                  {formatSpan(start, end)}
                 </p>
               </div>
             </li>

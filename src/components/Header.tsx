@@ -6,13 +6,9 @@ import { cn } from "@/lib/classname";
 
 export type HeaderProps = {
   className?: string;
-  hideThemeSwitch?: boolean;
 };
 
-const Header: React.FC<HeaderProps> = ({
-  className,
-  hideThemeSwitch = false,
-}) => {
+const Header: React.FC<HeaderProps> = ({ className }) => {
   return (
     <nav
       aria-label="Primary"
@@ -36,14 +32,10 @@ const Header: React.FC<HeaderProps> = ({
       </div>
 
       <div className="flex items-center justify-end gap-2 justify-self-end">
-        {hideThemeSwitch ? null : (
-          <>
-            <span className="hidden sm:inline-flex">
-              <SketchModeToggle />
-            </span>
-            <ThemeSwitch />
-          </>
-        )}
+        <span className="hidden sm:inline-flex">
+          <SketchModeToggle />
+        </span>
+        <ThemeSwitch />
       </div>
     </nav>
   );

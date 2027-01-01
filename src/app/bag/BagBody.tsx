@@ -1,21 +1,9 @@
 import type { Bag } from "@/lib/showcase";
+import { withCode } from "@/lib/withCode";
 import { ItemTile } from "./ItemTile";
 import { Zipper } from "./Zipper";
 
 const FILLS = ["bg-primary", "bg-accent", "bg-secondary", "bg-brand-violet"];
-
-/** Text between backticks, as in `@theme`, is code. */
-function withCode(text: string) {
-  return text.split("`").map((part, i) =>
-    i % 2 ? (
-      <code key={i} className="text-foreground text-[0.9em]">
-        {part}
-      </code>
-    ) : (
-      part
-    ),
-  );
-}
 
 export function BagBody({ bag }: { bag: Bag }) {
   return (
