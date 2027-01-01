@@ -2,24 +2,16 @@ import Layout from "@/components/Layout";
 import { LogoTile } from "@/components/LogoTile";
 import { StampedHeader } from "@/components/StampedHeader";
 import { withLogos } from "@/lib/logos";
-import { type AccentColor, getProjects } from "@/lib/showcase";
+import { getProjects } from "@/lib/showcase";
 import Image from "next/image";
 import Link from "next/link";
-
-const ACCENT_BG: Record<AccentColor, string> = {
-  primary: "bg-primary",
-  accent: "bg-accent",
-  secondary: "bg-secondary",
-  "brand-violet": "bg-brand-violet",
-};
-
-// Never the color of the card's own backdrop, which it overlaps.
-const TAPE_BG: Record<AccentColor, string> = {
-  primary: "bg-brand-violet",
-  accent: "bg-secondary",
-  secondary: "bg-primary",
-  "brand-violet": "bg-accent",
-};
+import {
+  ACCENT_BG,
+  isWide,
+  newestFirst,
+  type Project,
+  TAPE_BG,
+} from "./look";
 
 const TAPE_RIPS = [
   "tape-rip-1",
@@ -43,11 +35,6 @@ function hash(slug: string): number {
   for (let i = 0; i < slug.length; i++) h = (h * 31 + slug.charCodeAt(i)) | 0;
   return Math.abs(h);
 }
-
-type Project = Awaited<ReturnType<typeof getProjects>>[number];
-
-const isWide = ({ image }: Project) =>
-  Boolean(image && image.width >= image.height);
 
 /** The newest wide picture across the top, then rows of one wide and one narrow, swapping sides. */
 function arrange(projects: Project[]) {
@@ -120,9 +107,7 @@ function Cover({ leads, project }: { leads: boolean; project: Project }) {
 }
 
 export default async function Projects() {
-  const projects = (await getProjects()).sort((a, b) =>
-    b.date.localeCompare(a.date),
-  );
+  const projects = (await getProjects()).sort(newestFirst);
   return (
     <Layout>
       <main id="main" className="flex min-h-screen flex-col items-center pb-4">
