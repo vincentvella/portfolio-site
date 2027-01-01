@@ -181,26 +181,6 @@
   }
 }
 
-/* A key on the home page's pad: it stands on its own side wall, and goes down when pressed. */
-@utility keycap {
-  border: 2px solid rgb(9 9 11);
-  box-shadow: 0 7px 0 0 rgb(9 9 11);
-  transition: transform 80ms ease-out, box-shadow 80ms ease-out;
-  &:hover {
-    transform: translateY(2px);
-    box-shadow: 0 5px 0 0 rgb(9 9 11);
-  }
-  &:active,
-  &[data-down] {
-    transform: translateY(6px);
-    box-shadow: 0 1px 0 0 rgb(9 9 11);
-  }
-  &:focus-visible {
-    outline: 3px solid rgb(9 9 11);
-    outline-offset: 2px;
-  }
-}
-
 @utility tape-rip-1 {
   clip-path: polygon(
     0% 0%, 100% 0%,
@@ -407,10 +387,6 @@ html.sketch [data-sketch-label][data-sketch-label-dir="below"]::after {
   left: 50%;
   transform: translateX(-50%);
   content: "↑ " attr(data-sketch-label);
-}
-
-html.sketch .keycap {
-  border-style: dashed;
 }
 
 /* keep cursor-tracking off in sketch mode */

@@ -1,27 +1,12 @@
 import Layout from "../components/Layout";
 import Image from "next/image";
+import { Button } from "@/components/Button";
+import { ContactMethodIcon } from "@/components/ContactMethodIcon";
 import { CurrentlyStamp } from "@/components/CurrentlyStamp";
 import { ProfessionalTLDR } from "@/components/ProfessionalTLDR";
 import { PressCoverage } from "@/components/PressCoverage";
-import { Keypad, type PadKey } from "@/components/Keypad";
 import { StackList } from "@/components/StackList";
 import { getProfile, getProjects } from "@/lib/showcase";
-
-const PAGES: PadKey[] = [
-  { letter: "P", label: "Projects", href: "/projects", wide: true, color: "bg-primary" },
-  { letter: "B", label: "Bag", href: "/bag", color: "bg-primary" },
-  { letter: "R", label: "Resume", href: "/resume", color: "bg-primary" },
-];
-
-// The kinds of contact the board offers, in the order they fill the pad.
-const CONTACT_KEYS: Record<string, Omit<PadKey, "href">> = {
-  Email: { letter: "E", label: "Email", color: "bg-secondary" },
-  Phone: { letter: "C", label: "Call", color: "bg-white" },
-  Github: { letter: "G", label: "GitHub", color: "bg-white" },
-  X: { letter: "X", label: "X", color: "bg-white" },
-  Linkedin: { letter: "L", label: "LinkedIn", wide: true, color: "bg-white" },
-  Vellapps: { letter: "V", label: "Vellapps", wide: true, color: "bg-accent" },
-};
 
 function addEmailLink(description: string, email: string | undefined) {
   const [preface, ending] = description.split("[email]");
@@ -73,12 +58,6 @@ export default async function Index() {
     inLanguage: "en-US",
     author: { "@id": "https://vincevella.com/#vince" },
   };
-  const keys = [
-    ...PAGES,
-    ...contactMethods.flatMap(({ title, url }) =>
-      CONTACT_KEYS[title] ? [{ ...CONTACT_KEYS[title], href: url }] : [],
-    ),
-  ];
   const stackTags = Array.from(new Set(projects.flatMap((p) => p.stack)));
 
   return (
@@ -93,36 +72,64 @@ export default async function Index() {
       />
       <main id="main" className="flex min-h-screen flex-col items-center">
         <div className="max-w-(--breakpoint-lg) w-full px-4 pb-16">
-          <div className="mt-6 grid items-center gap-x-12 gap-y-10 md:mt-12 md:grid-cols-[1.15fr_1fr]">
+          <div className="mt-8 grid items-center gap-x-14 gap-y-10 md:mt-12 md:grid-cols-[1fr_1.25fr]">
+            <div
+              className="neo-border neo-shadow-lg bg-brand-violet relative w-full max-w-72 rotate-[-2deg] rounded-md p-3 md:max-w-none md:p-4"
+              data-sketch-label="hero photo"
+              data-sketch-label-dir="below"
+            >
+              <span
+                aria-hidden
+                className="tape-rip-2 bg-primary absolute -top-4 left-1/2 z-10 h-8 w-32 -translate-x-1/2 rotate-[-4deg]"
+              />
+              <Image
+                className="neo-border h-auto w-full rounded-sm"
+                src="/images/avatar-illustration.jpeg"
+                alt="Vince Vella, illustrated portrait"
+                width={898}
+                height={898}
+                sizes="(min-width: 1024px) 400px, (min-width: 768px) 40vw, 264px"
+                priority
+              />
+            </div>
             <div>
-              <div className="flex items-center gap-4">
-                <Image
-                  className="neo-border neo-shadow bg-accent rounded-md"
-                  src="/images/avatar-illustration.jpeg"
-                  alt="Vince Vella, illustrated portrait"
-                  width={88}
-                  height={88}
-                  priority
-                  data-sketch-label="hero photo"
-                />
-                <p
-                  className="text-muted-foreground max-w-60 leading-snug font-medium"
-                  data-sketch-label="roles"
-                >
-                  Lead software engineer, mobile app developer, indie maker,
-                  coffee tinkerer, terminal hacker
-                </p>
-              </div>
               <h1
-                className="mt-6 mb-5 text-6xl leading-[0.9] font-bold md:text-[5.25rem]"
+                className="mb-5 text-6xl leading-[0.9] font-bold md:text-[5.25rem]"
                 data-sketch-label="name (h1)"
                 data-sketch-label-dir="below"
               >
                 Vincent Vella
               </h1>
+              <p
+                className="text-muted-foreground mb-4 max-w-md leading-snug font-medium"
+                data-sketch-label="roles"
+              >
+                Lead software engineer, mobile app developer, indie maker,
+                coffee tinkerer, terminal hacker
+              </p>
               {addEmailLink(intro, email)}
+              <div
+                className="mt-6 flex flex-wrap gap-2"
+                data-sketch-label="contact methods"
+              >
+                {contactMethods.map(({ title, url }) => (
+                  <Button
+                    key={title}
+                    aria-label={title}
+                    variant="outline"
+                    size="icon"
+                    asChild
+                  >
+                    <a href={url}>
+                      <ContactMethodIcon
+                        size={18}
+                        method={title.toLowerCase()}
+                      />
+                    </a>
+                  </Button>
+                ))}
+              </div>
             </div>
-            <Keypad keys={keys} />
           </div>
           {currently ? (
             <div className="mt-12" data-sketch-label="status sticker">

@@ -7,7 +7,7 @@ import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 import { Providers } from "./providers";
 import { getProfile } from "@/lib/showcase";
 
-// One family: normal width for reading, wide for headings and keycaps.
+// One family: normal width for reading, wide for headings.
 const archivo = Archivo({
   subsets: ["latin"],
   variable: "--font-archivo",
