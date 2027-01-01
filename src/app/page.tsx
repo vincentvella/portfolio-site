@@ -4,6 +4,7 @@ import { Button } from "@/components/Button";
 import { ContactMethodIcon } from "@/components/ContactMethodIcon";
 import { CurrentlyStamp } from "@/components/CurrentlyStamp";
 import { ProfessionalTLDR } from "@/components/ProfessionalTLDR";
+import { Printing } from "@/components/Printing";
 import { PressCoverage } from "@/components/PressCoverage";
 import { StackList } from "@/components/StackList";
 import { getProfile, getProjects } from "@/lib/showcase";
@@ -11,10 +12,10 @@ import { getProfile, getProjects } from "@/lib/showcase";
 function addEmailLink(description: string, email: string | undefined) {
   const [preface, ending] = description.split("[email]");
   return (
-    <p className="text-lg font-medium leading-relaxed">
+    <p className="text-lg leading-relaxed font-medium">
       {preface}
       <a
-        className="underline decoration-2 underline-offset-4 hover:decoration-primary"
+        className="hover:decoration-primary underline decoration-2 underline-offset-4"
         href={email}
       >
         email
@@ -58,7 +59,9 @@ export default async function Index() {
     inLanguage: "en-US",
     author: { "@id": "https://vincevella.com/#vince" },
   };
-  const stackTags = Array.from(new Set(projects.flatMap((p) => p.stack)));
+  const stackTags = Array.from(
+    new Set(projects.flatMap((p) => (p.model ? [] : p.stack))),
+  );
 
   return (
     <Layout>
@@ -71,7 +74,7 @@ export default async function Index() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }}
       />
       <main id="main" className="flex min-h-screen flex-col items-center">
-        <div className="max-w-(--breakpoint-lg) w-full px-4 pb-16">
+        <div className="w-full max-w-(--breakpoint-lg) px-4 pb-16">
           <div className="mt-8 grid items-center gap-x-14 gap-y-10 md:mt-12 md:grid-cols-[1fr_1.25fr]">
             <div
               className="neo-border neo-shadow-lg bg-brand-violet relative w-full max-w-72 rotate-[-2deg] rounded-md p-3 md:max-w-none md:p-4"
@@ -137,6 +140,7 @@ export default async function Index() {
             </div>
           ) : null}
           <ProfessionalTLDR />
+          <Printing prints={projects.filter(({ model }) => model).reverse()} />
           {stackTags.length > 0 ? <StackList tags={stackTags} /> : null}
           <PressCoverage />
         </div>

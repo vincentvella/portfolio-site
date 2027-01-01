@@ -14,6 +14,8 @@ type Published = {
     stack: string[];
     /** Left out for work this site doesn't show. */
     link?: string;
+    /** A 3D model (.glb). Work with one is a 3D print. */
+    model?: string;
     portfolio?: {
       /** This site's own address for it, if it isn't the shared slug. */
       slug?: string;
@@ -21,6 +23,7 @@ type Published = {
       color: AccentColor;
       description: string;
       details: string[];
+      /** Empty for work the resume leaves out. */
       bullets: string[];
     };
   }[];
@@ -115,8 +118,8 @@ export async function getBags(): Promise<Bag[]> {
 export async function getProjects() {
   const { projects } = await getShowcase();
   return projects
-    .flatMap(({ portfolio, slug, title, image, link, stack }) =>
-      portfolio ? [{ slug, title, image, link, stack, ...portfolio }] : [],
+    .flatMap(({ portfolio, slug, title, image, link, model, stack }) =>
+      portfolio ? [{ slug, title, image, link, model, stack, ...portfolio }] : [],
     )
     .sort((a, b) => a.date.localeCompare(b.date));
 }

@@ -1,6 +1,6 @@
 type StampedHeaderProps = {
   title: string;
-  subtitle?: string;
+  subtitle?: React.ReactNode;
 };
 
 export function StampedHeader({ title, subtitle }: StampedHeaderProps) {
