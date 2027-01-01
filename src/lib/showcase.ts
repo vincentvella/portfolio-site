@@ -13,6 +13,7 @@ type Published = {
     image?: { src: string; width: number; height: number };
     stack: string[];
     /** Left out for work this site doesn't show. */
+    link?: string;
     portfolio?: {
       /** This site's own address for it, if it isn't the shared slug. */
       slug?: string;
@@ -114,8 +115,8 @@ export async function getBags(): Promise<Bag[]> {
 export async function getProjects() {
   const { projects } = await getShowcase();
   return projects
-    .flatMap(({ portfolio, slug, title, image, stack }) =>
-      portfolio ? [{ slug, title, image, stack, ...portfolio }] : [],
+    .flatMap(({ portfolio, slug, title, image, link, stack }) =>
+      portfolio ? [{ slug, title, image, link, stack, ...portfolio }] : [],
     )
     .sort((a, b) => a.date.localeCompare(b.date));
 }

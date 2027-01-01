@@ -1,6 +1,6 @@
+import { LogoTile } from "@/components/LogoTile";
 import { findLogo } from "@/lib/logos";
 import type { Bag, BagItem } from "@/lib/showcase";
-import { ItemTile } from "./ItemTile";
 import { Zipper } from "./Zipper";
 
 // Where things stick out of the bag, back row first.
@@ -54,7 +54,7 @@ export function BagHero({ bag }: { bag: Bag }) {
         data-sketch-label-dir="below"
       >
         {pickSticksOut(bag).map((item, i) => (
-          <ItemTile
+          <LogoTile
             key={item.name}
             item={item}
             fill="bg-primary"

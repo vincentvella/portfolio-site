@@ -1,6 +1,6 @@
+import { LogoTile } from "@/components/LogoTile";
 import type { Bag } from "@/lib/showcase";
 import { withCode } from "@/lib/withCode";
-import { ItemTile } from "./ItemTile";
 import { Zipper } from "./Zipper";
 
 const FILLS = ["bg-primary", "bg-accent", "bg-secondary", "bg-brand-violet"];
@@ -24,7 +24,7 @@ export function BagBody({ bag }: { bag: Bag }) {
             <ul className="space-y-5 px-5 pt-6 pb-7">
               {items.map((item) => (
                 <li key={item.name} className="flex gap-4">
-                  <ItemTile item={item} fill={fill} />
+                  <LogoTile item={item} fill={fill} />
                   <div className="min-w-0 pt-0.5">
                     <h3 className="text-lg leading-tight font-bold">
                       {item.href ? (

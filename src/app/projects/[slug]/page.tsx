@@ -1,6 +1,7 @@
 import { withCode } from "@/lib/withCode";
 import Layout from "@/components/Layout";
-import { Badge } from "@/components/Badge";
+import { LogoTile } from "@/components/LogoTile";
+import { unlink } from "@/lib/unlink";
 import { type AccentColor, getProject, getProjects } from "@/lib/showcase";
 import { Metadata } from "next";
 import Image from "next/image";
@@ -98,6 +99,17 @@ export default async function Project(props: ProjectProps) {
             <p className="mt-2 text-base font-medium md:text-lg">
               {project.description}
             </p>
+            {project.link && (
+              <a
+                href={project.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-block font-bold underline decoration-2 underline-offset-4 hover:decoration-4"
+              >
+                {unlink(project.link)}
+                <span className="sr-only"> (opens in new tab)</span>
+              </a>
+            )}
           </div>
           {image && image.width < image.height ? (
             <div className="mx-auto mt-8 flex justify-center">
@@ -137,12 +149,15 @@ export default async function Project(props: ProjectProps) {
           </section>
           <section>
             <h2 className="text-xl font-bold">Stack</h2>
-            <ul className="mt-3 flex flex-row flex-wrap gap-2">
-              {project.stack.map((item) => (
-                <li key={item}>
-                  <Badge look="neo" variant="outline">
-                    {item}
-                  </Badge>
+            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+              {project.stack.map((name) => (
+                <li key={name} className="flex items-center gap-2.5 font-semibold">
+                  <LogoTile
+                    item={{ name }}
+                    fill={ACCENT_BG[color]}
+                    className="size-9"
+                  />
+                  {name}
                 </li>
               ))}
             </ul>

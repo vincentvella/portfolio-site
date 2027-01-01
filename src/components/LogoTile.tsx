@@ -19,13 +19,13 @@ function isLight(hex: string) {
 type Props = { className?: string; fill: string; item: BagItem };
 
 /** An item's logo on its brand's color, or its first letter on the given one. */
-export function ItemTile({ className, fill, item }: Props) {
+export function LogoTile({ className, fill, item }: Props) {
   const logo = findLogo(item);
   const Icon = HARDWARE.find(([words]) => words.test(item.name))?.[1];
   return (
     <span
       aria-hidden
-      data-bag-tile
+      data-logo-tile
       style={logo && { backgroundColor: `#${logo.hex}` }}
       className={cn(
         "neo-border grid size-11 shrink-0 place-items-center rounded-lg",

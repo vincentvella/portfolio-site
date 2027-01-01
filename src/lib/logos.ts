@@ -12,6 +12,8 @@ const LOGOS = new Map(
   ]),
 );
 
+LOGOS.set("postgres", LOGOS.get("postgresql")!);
+
 // Brands that share a name with something else in the bag.
 const NOT_THESE = new Set(["helium"]);
 
@@ -26,4 +28,15 @@ export function findLogo({ href, name }: BagItem): Logo | undefined {
     (guess) => LOGOS.has(guess) && !NOT_THESE.has(guess),
   );
   return found ? LOGOS.get(found) : undefined;
+}
+
+/** The names whose logos are known, each logo once. */
+export function withLogos(names: string[]) {
+  const seen = new Set<string>();
+  return names.filter((name) => {
+    const path = findLogo({ name })?.path;
+    if (!path || seen.has(path)) return false;
+    seen.add(path);
+    return true;
+  });
 }

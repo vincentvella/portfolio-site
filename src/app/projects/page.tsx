@@ -1,6 +1,7 @@
-import { Badge } from "@/components/Badge";
 import Layout from "@/components/Layout";
+import { LogoTile } from "@/components/LogoTile";
 import { StampedHeader } from "@/components/StampedHeader";
+import { withLogos } from "@/lib/logos";
 import { type AccentColor, getProjects } from "@/lib/showcase";
 import Image from "next/image";
 import Link from "next/link";
@@ -29,7 +30,7 @@ const TAPE_RIPS = [
   "tape-rip-6",
 ];
 
-const TAPE_WIDTHS = ["w-36", "w-40", "w-44", "w-48"];
+const TAPE_WIDTHS = ["w-28", "w-32", "w-36", "w-40"];
 
 const TAPE_ROTATIONS_DEG = [-10, -6, -3, 3, 6, 10];
 
@@ -43,15 +44,85 @@ function hash(slug: string): number {
   return Math.abs(h);
 }
 
-export default async function Projects() {
-  const projects = await getProjects();
-  // With-image projects come first; within each group, newest first.
-  const sortedProjects = projects.sort((a, b) => {
-    const aHasImage = Boolean(a.image);
-    const bHasImage = Boolean(b.image);
-    if (aHasImage !== bHasImage) return aHasImage ? -1 : 1;
-    return b.date.localeCompare(a.date);
+type Project = Awaited<ReturnType<typeof getProjects>>[number];
+
+const isWide = ({ image }: Project) =>
+  Boolean(image && image.width >= image.height);
+
+/** The newest wide picture across the top, then rows of one wide and one narrow, swapping sides. */
+function arrange(projects: Project[]) {
+  const [lead, ...wide] = projects.filter(isWide);
+  const narrow = projects.filter((project) => !isWide(project));
+  const rows = wide.flatMap((project, i) => {
+    const pair = narrow[i];
+    if (!pair) return [{ project, span: "md:col-span-3" }];
+    const row = [
+      { project, span: "md:col-span-2" },
+      { project: pair, span: "" },
+    ];
+    return i % 2 ? row.reverse() : row;
   });
+  return [
+    ...(lead ? [{ project: lead, span: "md:col-span-3" }] : []),
+    ...rows,
+    ...narrow.slice(wide.length).map((project) => ({ project, span: "" })),
+  ];
+}
+
+function Cover({ leads, project }: { leads: boolean; project: Project }) {
+  const { color, image, stack, title } = project;
+  const frame = `neo-border relative w-full overflow-hidden ${ACCENT_BG[color]}`;
+  if (!image) {
+    return (
+      <div
+        className={`${frame} flex min-h-64 grow flex-wrap content-center items-center justify-center gap-3 p-6`}
+      >
+        {withLogos(stack).map((name, i) => (
+          <LogoTile
+            key={name}
+            item={{ name }}
+            fill="bg-card"
+            className={`size-20 rounded-xl ${i % 2 ? "rotate-6" : "-rotate-6"}`}
+          />
+        ))}
+      </div>
+    );
+  }
+  if (!isWide(project)) {
+    return (
+      <div className={`${frame} aspect-[4/5] grow md:aspect-auto`}>
+        <div className="neo-border bg-card absolute top-8 left-1/2 aspect-[9/19.5] w-[72%] -translate-x-1/2 overflow-hidden rounded-[14%/6%]">
+          <Image
+            className="object-cover"
+            src={image.src}
+            alt={`${title} on a phone`}
+            sizes="(min-width: 768px) 220px, 70vw"
+            fill
+          />
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div
+      className={`${frame} grow ${leads ? "aspect-[3/2] md:aspect-[2/1]" : "aspect-[3/2]"}`}
+    >
+      <Image
+        className="object-cover object-top"
+        src={image.src}
+        alt={`Screenshot of ${title}`}
+        sizes={`(min-width: 768px) ${leads ? 1000 : 640}px, 100vw`}
+        priority={leads}
+        fill
+      />
+    </div>
+  );
+}
+
+export default async function Projects() {
+  const projects = (await getProjects()).sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
   return (
     <Layout>
       <main id="main" className="flex min-h-screen flex-col items-center pb-4">
@@ -61,85 +132,64 @@ export default async function Projects() {
             subtitle="Things I've built, broken, and shipped"
           />
           <div
-            className="grid gap-x-10 gap-y-14 sm:grid-cols-2"
+            className="grid gap-x-8 gap-y-14 md:grid-cols-3"
             data-sketch-label="projects grid"
             data-sketch-label-dir="below"
           >
-            {sortedProjects.map((project, index) => {
-              // The newest one leads, twice as wide.
+            {arrange(projects).map(({ project, span }, index) => {
               const leads = index === 0;
               const seed = hash(project.slug);
-              const tilt = CARD_TILTS[seed % CARD_TILTS.length];
-              const tapeRip = TAPE_RIPS[(seed >> 2) % TAPE_RIPS.length];
-              const tapeWidth = TAPE_WIDTHS[(seed >> 4) % TAPE_WIDTHS.length];
-              const tapeRotationDeg =
-                TAPE_ROTATIONS_DEG[(seed >> 6) % TAPE_ROTATIONS_DEG.length];
               const tapeOffsetPx =
                 TAPE_X_OFFSETS_PX[(seed >> 8) % TAPE_X_OFFSETS_PX.length];
+              const tapeRotationDeg =
+                TAPE_ROTATIONS_DEG[(seed >> 6) % TAPE_ROTATIONS_DEG.length];
               return (
                 <Link
                   key={project.slug}
-                  href={`projects/${project.slug}`}
-                  className={leads ? "block sm:col-span-2" : "block"}
-                  style={{ rotate: leads ? undefined : tilt }}
+                  href={`/projects/${project.slug}`}
+                  className={`block ${span}`}
+                  style={{
+                    rotate: leads
+                      ? undefined
+                      : CARD_TILTS[seed % CARD_TILTS.length],
+                  }}
                 >
-                  <article className="neo-border neo-shadow-lg neo-press bg-card relative rounded-sm p-3 pb-6">
+                  <article className="neo-border neo-shadow-lg neo-press bg-card relative flex h-full flex-col rounded-sm p-3">
                     <span
                       aria-hidden
                       data-tape
-                      className={`${TAPE_BG[project.color]} ${tapeRip} ${tapeWidth} tape-hatch absolute -top-4 left-1/2 z-10 h-9`}
+                      className={`${TAPE_BG[project.color]} ${TAPE_RIPS[(seed >> 2) % TAPE_RIPS.length]} ${TAPE_WIDTHS[(seed >> 4) % TAPE_WIDTHS.length]} tape-hatch absolute -top-4 left-1/2 z-10 h-9`}
                       style={{
                         translate: `calc(-50% + ${tapeOffsetPx}px) 0`,
                         rotate: `${tapeRotationDeg}deg`,
                       }}
                     />
-                    <div className={`neo-border relative w-full overflow-hidden ${leads ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]"} ${ACCENT_BG[project.color]}`}>
-                      {project.image ? (
-                        project.image.width < project.image.height ? (
-                          <div className="flex h-full w-full items-center justify-center p-3">
-                            <div className="neo-border relative aspect-[9/19.5] h-[92%] overflow-hidden rounded-[14%/6%] bg-card">
-                              <span
-                                aria-hidden
-                                className="bg-foreground/30 absolute left-1/2 top-[2.5%] z-10 h-[2.5%] w-[34%] -translate-x-1/2 rounded-full"
+                    <Cover leads={leads} project={project} />
+                    <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4 px-1 pt-4 pb-2">
+                      <div>
+                        <h2
+                          className={`leading-tight font-bold ${leads ? "text-3xl md:text-4xl" : "text-2xl"}`}
+                        >
+                          {project.title}
+                        </h2>
+                        <p className="text-muted-foreground mt-1 leading-snug">
+                          {project.description}
+                        </p>
+                      </div>
+                      {project.image && (
+                        <div className="flex gap-1.5">
+                          {withLogos(project.stack)
+                            .slice(0, 6)
+                            .map((name) => (
+                              <LogoTile
+                                key={name}
+                                item={{ name }}
+                                fill="bg-card"
+                                className="size-8 rounded-md"
                               />
-                              <Image
-                                className="object-cover"
-                                src={project.image.src}
-                                alt={`Cover for ${project.title}`}
-                                sizes="(max-width: 640px) 50vw, 200px"
-                                fill
-                              />
-                            </div>
-                          </div>
-                        ) : (
-                          <Image
-                            className="object-cover object-top"
-                            src={project.image.src}
-                            alt={`Cover for ${project.title}`}
-                            sizes={leads ? "(max-width: 1024px) 100vw, 1000px" : "(max-width: 640px) 100vw, 480px"}
-                            priority={leads}
-                            fill
-                          />
-                        )
-                      ) : (
-                        <ul className="flex h-full w-full flex-row flex-wrap content-center items-center justify-center gap-1.5 p-4">
-                          {project.stack.slice(0, 6).map((item) => (
-                            <li key={item}>
-                              <Badge look="neo" variant="outline">
-                                {item}
-                              </Badge>
-                            </li>
-                          ))}
-                        </ul>
+                            ))}
+                        </div>
                       )}
-                    </div>
-                    <div className="mt-4 px-1">
-                      <h2 className="text-2xl font-bold leading-tight">
-                        {project.title}
-                      </h2>
-                      <p className="text-muted-foreground mt-1 leading-snug">
-                        {project.description}
-                      </p>
                     </div>
                   </article>
                 </Link>

@@ -317,7 +317,7 @@ html.sketch [data-company-logo] img {
 /* tape becomes white-on-white in sketch — replace the sheen overlay with
  * a diagonal hatch so it still reads as a piece of tape, and thicken
  * the outer dark outline since the clip-path strips any normal border */
-html.sketch [data-bag-tile] {
+html.sketch [data-logo-tile] {
   background-color: hsl(var(--background)) !important;
   color: hsl(var(--foreground)) !important;
 }
