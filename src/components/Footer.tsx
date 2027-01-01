@@ -1,4 +1,4 @@
-import { contactMethods } from "@/content/site";
+import { getProfile } from "@/lib/showcase";
 import { Button } from "./Button";
 import { ContactMethodIcon } from "./ContactMethodIcon";
 import { cn } from "@/lib/classname";
@@ -7,7 +7,8 @@ export type FooterProps = {
   className?: string;
 };
 
-const Footer: React.FC<FooterProps> = ({ className }) => {
+const Footer = async ({ className }: FooterProps) => {
+  const { contacts: contactMethods } = await getProfile();
   return (
     <footer className={cn("border-t-2 border-foreground mt-6", className)}>
       <div className="mx-auto flex flex-col items-center gap-6 p-4 md:flex-row md:justify-between md:gap-4">

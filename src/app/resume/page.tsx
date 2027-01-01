@@ -1,15 +1,11 @@
 import Layout from "@/components/Layout";
 import {
   type ContactMethod,
-  contactMethods,
-  education,
-  hobbies,
-  languages,
-  resumeSummary,
-  skills,
-  tools,
-} from "@/content/site";
-import { getCareerYears, getCompanies, getProjects } from "@/lib/showcase";
+  getCareerYears,
+  getCompanies,
+  getProfile,
+  getProjects,
+} from "@/lib/showcase";
 import { ContactMethodIcon } from "@/components/ContactMethodIcon";
 import Card from "@/components/Card";
 import { Button } from "@/components/Button";
@@ -50,13 +46,23 @@ const PERSONAL_INFO = {
 const desiredPrintContactMethods = ["email", "vellapps", "github"];
 
 export default async function Resume() {
-  const [projects, companies, careerYears] = await Promise.all([
+  const [projects, companies, careerYears, profile] = await Promise.all([
     getProjects(),
     getCompanies(),
     getCareerYears(),
+    getProfile(),
   ]);
+  const {
+    contacts: contactMethods,
+    education,
+    hobbies,
+    languages,
+    skills,
+    summary,
+    tools,
+  } = profile;
   const currentTitle = companies[0].jobs[0].title;
-  const aboutContent = resumeSummary.replaceAll("{years}", String(careerYears));
+  const aboutContent = summary.replaceAll("{years}", String(careerYears));
 
   return (
     <Layout className="print:hidden" hideThemeSwitch>

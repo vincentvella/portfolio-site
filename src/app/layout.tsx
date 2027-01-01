@@ -5,7 +5,7 @@ import "../styles/globals.css";
 import { CursorShadowTracker } from "@/components/CursorShadowTracker";
 import { WebVitalsReporter } from "@/components/WebVitalsReporter";
 import { Providers } from "./providers";
-import { languages, tools } from "@/content/site";
+import { getProfile } from "@/lib/showcase";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -21,69 +21,72 @@ const spaceGrotesk = Space_Grotesk({
 const description =
   "Lead Software Engineer skilled in TypeScript, React, React Native, Java, and Golang, passionate about crafting high-quality web and mobile applications.";
 
-export const metadata: Metadata = {
-  // Not VERCEL_URL: pages also render after the deploy, and it would put a private address in link previews.
-  metadataBase: new URL("https://vincevella.com"),
-  title: {
-    default:
-      "Vincent Vella — Lead Software Engineer & Web/Mobile App Developer",
-    template: "%s | Vincent Vella",
-  },
-  description,
-  openGraph: {
-    title: "Vincent Vella",
+export async function generateMetadata(): Promise<Metadata> {
+  const { languages, tools } = await getProfile();
+  return {
+    // Not VERCEL_URL: pages also render after the deploy, and it would put a private address in link previews.
+    metadataBase: new URL("https://vincevella.com"),
+    title: {
+      default:
+        "Vincent Vella — Lead Software Engineer & Web/Mobile App Developer",
+      template: "%s | Vincent Vella",
+    },
     description,
-    url: "/",
-    siteName: "Portfolio",
-    images: [
-      {
-        url: "/images/avatar-illustration.jpeg",
-        width: 1200,
-        height: 1200,
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  icons: {
-    icon: [
-      { url: "/favicon/favicon-16x16.png" },
-      { url: "/favicon/favicon-32x32.png" },
-    ],
-    apple: [{ url: "/favicon/apple-touch-icon.png" }],
-    shortcut: [{ url: "/favicon/favicon.ico" }],
-  },
-  robots: "index, follow",
-  manifest: "/favicon/site.webmanifest",
-  creator: "Vince Vella",
-  applicationName: "Portfolio Site",
-  keywords: Array.from(
-    new Set([...languages.flatMap(({ names }) => names), ...tools]),
-  ),
-  formatDetection: {
-    telephone: true,
-    email: true,
-    url: true,
-  },
-  other: {
-    darkreader: "vellapps",
-    "darkreader-lock": "true",
-  },
-  twitter: {
-    creator: "@vellapps",
-    site: "@vellapps",
-    card: "summary_large_image",
-    description,
-    images: [
-      {
-        url: "/images/avatar-illustration.jpeg",
-        width: 1200,
-        height: 1200,
-      },
-    ],
-    title: "Vincent Vella — Portfolio",
-  },
-};
+    openGraph: {
+      title: "Vincent Vella",
+      description,
+      url: "/",
+      siteName: "Portfolio",
+      images: [
+        {
+          url: "/images/avatar-illustration.jpeg",
+          width: 1200,
+          height: 1200,
+        },
+      ],
+      locale: "en_US",
+      type: "website",
+    },
+    icons: {
+      icon: [
+        { url: "/favicon/favicon-16x16.png" },
+        { url: "/favicon/favicon-32x32.png" },
+      ],
+      apple: [{ url: "/favicon/apple-touch-icon.png" }],
+      shortcut: [{ url: "/favicon/favicon.ico" }],
+    },
+    robots: "index, follow",
+    manifest: "/favicon/site.webmanifest",
+    creator: "Vince Vella",
+    applicationName: "Portfolio Site",
+    keywords: Array.from(
+      new Set([...languages.flatMap(({ names }) => names), ...tools]),
+    ),
+    formatDetection: {
+      telephone: true,
+      email: true,
+      url: true,
+    },
+    other: {
+      darkreader: "vellapps",
+      "darkreader-lock": "true",
+    },
+    twitter: {
+      creator: "@vellapps",
+      site: "@vellapps",
+      card: "summary_large_image",
+      description,
+      images: [
+        {
+          url: "/images/avatar-illustration.jpeg",
+          width: 1200,
+          height: 1200,
+        },
+      ],
+      title: "Vincent Vella — Portfolio",
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: [

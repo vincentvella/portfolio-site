@@ -5,6 +5,12 @@ module.exports = {
     remotePatterns: [
       {
         protocol: "https",
+        hostname: "inbox.vellapps.com",
+        port: "",
+        pathname: "/images/**",
+      },
+      {
+        protocol: "https",
         hostname: "images.ctfassets.net",
         port: "",
         pathname: "/06126mmge7q6/**",

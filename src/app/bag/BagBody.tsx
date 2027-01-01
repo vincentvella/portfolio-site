@@ -1,4 +1,4 @@
-import { Bag } from "@/content/bag";
+import type { Bag } from "@/lib/showcase";
 
 const ACCENTS: Array<{ bg: string; ink: string }> = [
   { bg: "bg-primary", ink: "text-primary-foreground" },

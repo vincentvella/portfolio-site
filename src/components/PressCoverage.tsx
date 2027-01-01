@@ -1,4 +1,4 @@
-import { press } from "@/content/site";
+import { getPress } from "@/lib/showcase";
 import Card from "./Card";
 import { FormattedDateString } from "./FormattedDateString";
 import Image from "next/image";
@@ -21,7 +21,8 @@ function publicationFromUrl(url: string): string {
   }
 }
 
-export const PressCoverage = () => {
+export const PressCoverage = async () => {
+  const press = await getPress();
   return (
     <Card
       variant="neo"
@@ -42,7 +43,7 @@ export const PressCoverage = () => {
       <Card.Content>
         <ul className="grid gap-y-8 pt-2">
           {press.map((item, index) => {
-            const { publishedAt, title, url, description, image } = item;
+            const { date, title, url, description, image } = item;
             const publication = publicationFromUrl(url);
             const pinColor = PIN_COLORS[index % PIN_COLORS.length];
             const tilt = TILTS[index % TILTS.length];
@@ -51,11 +52,11 @@ export const PressCoverage = () => {
               "@type": "NewsArticle",
               headline: title,
               description,
-              datePublished: publishedAt,
+              datePublished: date,
               url,
               ...(publication ? { publisher: { "@type": "Organization", name: publication } } : {}),
               ...(image
-                ? { image: `https://vincevella.com${image}` }
+                ? { image: new URL(image, "https://vincevella.com").href }
                 : {}),
               about: {
                 "@type": "Person",
@@ -101,7 +102,7 @@ export const PressCoverage = () => {
                         ) : null}
                         <span className="text-muted-foreground">
                           Filed{" "}
-                          <FormattedDateString date={publishedAt} />
+                          <FormattedDateString date={date} />
                         </span>
                       </div>
                       <h3 className="font-display text-xl font-black leading-tight tracking-tight md:text-2xl">

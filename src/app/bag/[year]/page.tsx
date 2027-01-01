@@ -1,5 +1,5 @@
 import Layout from "@/components/Layout";
-import { bags } from "@/content/bag";
+import { getBags } from "@/lib/showcase";
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,7 +10,7 @@ export async function generateMetadata(props: BagYearProps): Promise<Metadata> {
   const { year } = await props.params;
   const yearNum = Number(year);
   if (!Number.isInteger(yearNum)) return {};
-  const bag = bags.find(({ year }) => year === yearNum);
+  const bag = (await getBags()).find(({ year }) => year === yearNum);
   if (!bag) return {};
   const description =
     bag.tagline ??
@@ -42,10 +42,10 @@ export default async function BagYearPage(props: BagYearProps) {
   const yearNum = Number(year);
   if (!Number.isInteger(yearNum)) notFound();
 
-  const bag = bags.find(({ year }) => year === yearNum);
+  const all = await getBags();
+  const bag = all.find(({ year }) => year === yearNum);
   if (!bag) notFound();
 
-  const all = bags;
   const isLatest = all[0]?.year === bag.year;
   const bagLd = {
     "@context": "https://schema.org",
@@ -90,6 +90,6 @@ export default async function BagYearPage(props: BagYearProps) {
 }
 
 export async function generateStaticParams() {
-  const all = bags;
+  const all = await getBags();
   return all.map((bag) => ({ year: String(bag.year) }));
 }

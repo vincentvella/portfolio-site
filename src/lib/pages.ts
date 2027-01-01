@@ -1,6 +1,5 @@
 import { MetadataRoute } from "next";
-import { bags } from "@/content/bag";
-import { getProjects } from "@/lib/showcase";
+import { getBags, getProjects } from "@/lib/showcase";
 
 type Domain = "vincevella.com" | "vincentvella.me";
 
@@ -10,7 +9,7 @@ export default async function generateSitemap(
   const base = `https://${domain}`;
   const now = new Date();
 
-  const projects = await getProjects();
+  const [projects, bags] = await Promise.all([getProjects(), getBags()]);
 
   return [
     {

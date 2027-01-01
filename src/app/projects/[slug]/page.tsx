@@ -61,7 +61,7 @@ export default async function Project(props: ProjectProps) {
     name: project.title,
     description: project.description,
     url: `https://vincevella.com/projects/${project.slug}`,
-    ...(image ? { image: `https://vincevella.com${image.src}` } : {}),
+    ...(image ? { image: new URL(image.src, "https://vincevella.com").href } : {}),
     author: {
       "@type": "Person",
       name: "Vincent Vella",

@@ -1,4 +1,4 @@
-import { bags } from "@/content/bag";
+import { getBags } from "@/lib/showcase";
 import { ImageResponse } from "next/og";
 
 export const alt = "What's in my bag — Vince Vella";
@@ -6,7 +6,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 export default async function BagOg() {
-  const latest = bags[0];
+  const [latest] = await getBags();
   const year = latest?.year ?? new Date().getFullYear();
   const tagline = latest?.tagline ?? "What I am actually using this year.";
   return renderBagOg(year, tagline);

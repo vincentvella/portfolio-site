@@ -1,4 +1,4 @@
-// Projects and jobs, kept in the board repo's showcase/ and shared with vellapps.com.
+// Everything the site says about Vince, edited in the board's Showcase tab. Projects and jobs are shared with vellapps.com.
 
 /** Set SHOWCASE_URL to try the site against another copy of the list. */
 const SHOWCASE_URL =
@@ -24,6 +24,47 @@ type Published = {
     };
   }[];
   jobs: Job[];
+  /** Newest first, like jobs and press. */
+  bags: (Omit<Bag, "year"> & { year: string })[];
+  press: {
+    id: string;
+    title: string;
+    description: string;
+    url: string;
+    image: string;
+    /** Like 2018-05-07. */
+    date: string;
+  }[];
+  profile: {
+    contacts: ContactMethod[];
+    /** The sticker on the home page. */
+    currently: string;
+    education: { title: string; location: string; degree: string }[];
+    hobbies: string[];
+    /** The home page intro. [email] becomes a link. */
+    intro: string;
+    languages: { level: string; names: string[] }[];
+    skills: string[];
+    /** The top of the resume. {years} is filled in from the jobs. */
+    summary: string;
+    tools: string[];
+  };
+};
+
+export type ContactMethod = {
+  title: string;
+  type: "contact" | "social";
+  url: string;
+};
+
+export type Bag = {
+  year: number;
+  tagline: string;
+  intro: string;
+  categories: {
+    title: string;
+    items: { name: string; note?: string; href?: string }[];
+  }[];
 };
 
 export type Job = {
@@ -51,6 +92,20 @@ async function getShowcase(): Promise<Published> {
     throw new Error(`Showcase answered ${response.status}`);
   }
   return response.json();
+}
+
+export async function getProfile() {
+  return (await getShowcase()).profile;
+}
+
+export async function getPress() {
+  return (await getShowcase()).press;
+}
+
+/** /bag shows the first one, and the rest are its archive. */
+export async function getBags(): Promise<Bag[]> {
+  const { bags } = await getShowcase();
+  return bags.map((bag) => ({ ...bag, year: Number(bag.year) }));
 }
 
 /** Oldest first. */

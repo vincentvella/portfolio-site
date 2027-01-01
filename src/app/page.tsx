@@ -1,6 +1,5 @@
 import Layout from "../components/Layout";
 import Image from "next/image";
-import { contactMethods, currently, intro } from "@/content/site";
 import { Button } from "@/components/Button";
 import { ContactMethodIcon } from "@/components/ContactMethodIcon";
 import { CurrentlyStamp } from "@/components/CurrentlyStamp";
@@ -8,7 +7,7 @@ import { ProfessionalTLDR } from "@/components/ProfessionalTLDR";
 import { PressCoverage } from "@/components/PressCoverage";
 import { RoleCycler } from "@/components/RoleCycler";
 import { StackMarquee } from "@/components/StackMarquee";
-import { getProjects } from "@/lib/showcase";
+import { getProfile, getProjects } from "@/lib/showcase";
 
 const ROLES = [
   "Lead Software Engineer",
@@ -35,7 +34,8 @@ function addEmailLink(description: string, email: string | undefined) {
 }
 
 export default async function Index() {
-  const projects = await getProjects();
+  const [projects, { contacts: contactMethods, currently, intro }] =
+    await Promise.all([getProjects(), getProfile()]);
   const email = contactMethods.find(({ title }) => title === "Email")?.url;
   const sameAs = [
     ...contactMethods.filter((m) => m.type === "social").map((m) => m.url),
