@@ -1,6 +1,7 @@
 import { withCode } from "@/lib/withCode";
 import Layout from "@/components/Layout";
 import { LogoTile } from "@/components/LogoTile";
+import { ModelViewer } from "@/components/ModelViewer";
 import { unlink } from "@/lib/unlink";
 import { withLogos } from "@/lib/logos";
 import { getProject, getProjects } from "@/lib/showcase";
@@ -49,7 +50,17 @@ type ProjectProps = {
 
 /** The screenshot, or the project's logos if it has none, to sit on its backdrop. */
 function Cover({ project }: { project: Project }) {
-  const { color, image, stack, title } = project;
+  const { color, image, model, stack, title } = project;
+  if (model) {
+    return (
+      <ModelViewer
+        src={model}
+        poster={image?.src}
+        title={title}
+        className="h-[26rem] md:h-[34rem]"
+      />
+    );
+  }
   if (!image) {
     return (
       <div className="flex flex-wrap justify-center gap-4 py-10 md:py-16">
@@ -102,13 +113,15 @@ function Cover({ project }: { project: Project }) {
 
 export default async function Project(props: ProjectProps) {
   const { slug } = await props.params;
-  const projects = (await getProjects()).sort(newestFirst);
+  const all = (await getProjects()).sort(newestFirst);
+  const isPrint = Boolean(all.find((each) => each.slug === slug)?.model);
+  const projects = all.filter(({ model }) => Boolean(model) === isPrint);
   const index = projects.findIndex((project) => project.slug === slug);
   const project = projects[index];
   if (!project) notFound();
   const next = projects[(index + 1) % projects.length];
   const { color, image } = project;
-  const wide = isWide(project);
+  const wide = isPrint || isWide(project);
   const projectLd = {
     "@context": "https://schema.org",
     "@type": "CreativeWork",
@@ -150,7 +163,7 @@ export default async function Project(props: ProjectProps) {
       <main id="main" className="flex min-h-screen flex-col items-center pb-4">
         <div className="max-w-(--breakpoint-lg) w-full px-4">
           <div
-            className={`neo-border neo-shadow-lg mt-8 grid rounded-md px-5 pt-8 text-zinc-950 md:px-12 md:pt-12 ${ACCENT_BG[color]} ${wide ? "mb-28 gap-y-10" : "gap-x-10 gap-y-8 overflow-hidden md:grid-cols-[1.2fr_1fr] md:pt-0"}`}
+            className={`neo-border neo-shadow-lg mt-8 grid rounded-md px-5 pt-8 text-zinc-950 md:px-12 md:pt-12 ${ACCENT_BG[color]} ${isPrint ? "gap-y-4" : wide ? "mb-28 gap-y-10" : "gap-x-10 gap-y-8 overflow-hidden md:grid-cols-[1.2fr_1fr] md:pt-0"}`}
           >
             <div
               className={
@@ -216,10 +229,10 @@ export default async function Project(props: ProjectProps) {
             className="mt-20 mb-6 grid items-stretch gap-5 sm:grid-cols-[auto_1fr]"
           >
             <Link
-              href="/projects"
+              href={isPrint ? "/projects#3d-printing" : "/projects"}
               className="neo-border neo-shadow neo-press bg-card flex items-center rounded-md px-6 py-5 text-lg font-bold"
             >
-              All projects
+              {isPrint ? "All 3D prints" : "All projects"}
             </Link>
             <Link
               href={`/projects/${next.slug}`}

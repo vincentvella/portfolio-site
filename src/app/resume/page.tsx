@@ -78,6 +78,7 @@ export default async function Resume() {
     getCareerYears(),
     getProfile(),
   ]);
+  const onResume = projects.filter(({ bullets }) => bullets.length).reverse();
   const { contacts, education, hobbies, languages, skills, summary, tools } =
     profile;
 
@@ -217,7 +218,7 @@ export default async function Resume() {
 
             <Section title="Projects">
               <ul className="-mb-8 gap-x-12 md:columns-2 print:-mb-3 print:columns-2 print:gap-x-7">
-                {projects.reverse().map((project) => (
+                {onResume.map((project) => (
                   <li
                     key={project.slug}
                     className="break-inside-avoid pb-8 print:pb-3"

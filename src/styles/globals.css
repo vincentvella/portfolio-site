@@ -366,6 +366,7 @@ html.sketch .neo-shadow-lg {
   border-color: hsl(var(--border)) !important;
 }
 
+html.sketch [data-model] canvas,
 html.sketch img {
   filter: grayscale(1) contrast(0.9) opacity(0.85);
 }
