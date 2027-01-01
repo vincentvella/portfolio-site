@@ -187,7 +187,9 @@ export default async function Project(props: ProjectProps) {
                   rel="noopener noreferrer"
                   className={`inline-flex h-12 items-center rounded-md bg-zinc-950 px-5 font-bold text-white hover:bg-zinc-800 ${wide ? "" : "mt-7"}`}
                 >
-                  Visit {unlink(project.link)}
+                  {project.link.startsWith("https://apps.apple.com/")
+                    ? "View on the App Store"
+                    : `Visit ${unlink(project.link)}`}
                   <span className="sr-only"> (opens in new tab)</span>
                 </a>
               )}
