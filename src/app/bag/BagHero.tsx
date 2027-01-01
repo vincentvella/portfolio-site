@@ -1,6 +1,7 @@
 import { findLogo } from "@/lib/logos";
 import type { Bag, BagItem } from "@/lib/showcase";
 import { ItemTile } from "./ItemTile";
+import { Zipper } from "./Zipper";
 
 // Where things stick out of the bag, back row first.
 const SPOTS = [
@@ -66,8 +67,7 @@ export function BagHero({ bag }: { bag: Bag }) {
           <span className="neo-border bg-brand-violet absolute top-16 -right-3 h-24 w-3 rounded-r-md" />
           <div className="neo-border bg-primary mx-auto h-5 w-24 rounded-full" />
           <div className="neo-border bg-accent relative mt-5 rounded-t-xl rounded-b-[2rem] px-4 pt-9 pb-7 text-center text-zinc-950">
-            <div className="zipper absolute inset-x-0 top-2.5" />
-            <span className="neo-border bg-primary absolute top-1 right-8 h-9 w-4 rotate-6 rounded-sm" />
+            <Zipper className="top-2.5" />
             <p className="font-display text-6xl leading-none font-bold">
               {bag.year}
             </p>

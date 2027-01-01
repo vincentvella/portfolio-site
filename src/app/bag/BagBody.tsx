@@ -1,5 +1,6 @@
 import type { Bag } from "@/lib/showcase";
 import { ItemTile } from "./ItemTile";
+import { Zipper } from "./Zipper";
 
 const FILLS = ["bg-primary", "bg-accent", "bg-secondary", "bg-brand-violet"];
 
@@ -30,11 +31,7 @@ export function BagBody({ bag }: { bag: Bag }) {
               className={`border-foreground relative rounded-t-[10px] border-b-2 px-5 pt-4 pb-7 text-zinc-950 ${fill}`}
             >
               <h2 className="text-2xl font-bold">{title}</h2>
-              <div aria-hidden className="zipper absolute inset-x-0 bottom-1.5" />
-              <span
-                aria-hidden
-                className={`neo-border absolute right-7 -bottom-5 h-9 w-4 rotate-6 rounded-sm ${FILLS[(index + 2) % FILLS.length]}`}
-              />
+              <Zipper className="bottom-1.5" />
             </header>
             <ul className="space-y-5 px-5 pt-6 pb-7">
               {items.map((item) => (
