@@ -12,6 +12,14 @@ const ACCENT_BG: Record<AccentColor, string> = {
   "brand-violet": "bg-brand-violet",
 };
 
+// Never the color of the card's own backdrop, which it overlaps.
+const TAPE_BG: Record<AccentColor, string> = {
+  primary: "bg-brand-violet",
+  accent: "bg-secondary",
+  secondary: "bg-primary",
+  "brand-violet": "bg-accent",
+};
+
 const TAPE_RIPS = [
   "tape-rip-1",
   "tape-rip-2",
@@ -79,7 +87,7 @@ export default async function Projects() {
                     <span
                       aria-hidden
                       data-tape
-                      className={`${ACCENT_BG[project.color]} ${tapeRip} ${tapeWidth} tape-hatch absolute -top-4 left-1/2 z-10 h-9`}
+                      className={`${TAPE_BG[project.color]} ${tapeRip} ${tapeWidth} tape-hatch absolute -top-4 left-1/2 z-10 h-9`}
                       style={{
                         translate: `calc(-50% + ${tapeOffsetPx}px) 0`,
                         rotate: `${tapeRotationDeg}deg`,
