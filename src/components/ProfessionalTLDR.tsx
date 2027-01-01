@@ -32,11 +32,25 @@ function monthsBetween(start: string, end?: string) {
   );
 }
 
+function formatMonths(months: number) {
+  const part = (count: number, unit: string) =>
+    count ? `${count} ${unit}${count === 1 ? "" : "s"}` : "";
+  return [part(Math.floor(months / 12), "year"), part(months % 12, "month")]
+    .filter(Boolean)
+    .join(", ");
+}
+
 const COLORS = ["bg-primary", "bg-accent", "bg-secondary", "bg-brand-violet"];
 
-/** Each company is as wide as the time spent there. */
+/** A bar drawn to scale shows the time at each company; the cards under it all get the same room. */
 export const ProfessionalTLDR: React.FC = async () => {
-  const companies = await getCompanies();
+  const companies = (await getCompanies()).map(({ name, jobs }, i) => {
+    const { end } = jobs[0];
+    const { color, logo, start } = jobs.at(-1)!;
+    const months = monthsBetween(start, end);
+    const fill = COLORS[i % COLORS.length];
+    return { color, end, fill, jobs, logo, months, name, start };
+  });
   const careerYears = await getCareerYears();
   const totalRoles = companies.reduce((sum, { jobs }) => sum + jobs.length, 0);
 
@@ -53,15 +67,27 @@ export const ProfessionalTLDR: React.FC = async () => {
       <p className="text-muted-foreground mt-2 mb-5 text-lg">
         {careerYears}+ years, {companies.length} companies, {totalRoles} roles
       </p>
-      <ol className="neo-border neo-shadow-lg flex flex-col overflow-hidden rounded-md text-zinc-950 md:flex-row-reverse">
-        {companies.map(({ name, jobs }, i) => {
-          const { end } = jobs[0];
-          const { color, logo, start } = jobs.at(-1)!;
-          return (
+      <div aria-hidden className="mb-5">
+        <div className="neo-border flex h-7 flex-row-reverse overflow-hidden rounded-md">
+          {companies.map(({ fill, months, name }) => (
+            <span
+              key={name}
+              style={{ flexGrow: months }}
+              className={`border-foreground basis-0 not-last:border-l-2 ${fill}`}
+            />
+          ))}
+        </div>
+        <div className="text-muted-foreground mt-1.5 flex justify-between text-sm font-medium tabular-nums">
+          <span>{companies.at(-1)?.start.split("/")[1]}</span>
+          <span>{companies[0]?.end?.split("/")[1] ?? "Now"}</span>
+        </div>
+      </div>
+      <ol className="flex flex-col gap-5 text-zinc-950 md:flex-row-reverse md:flex-wrap">
+        {companies.map(
+          ({ color, end, fill, jobs, logo, months, name, start }) => (
             <li
               key={name}
-              style={{ flexGrow: monthsBetween(start, end) }}
-              className={`border-foreground flex basis-0 flex-col gap-4 p-4 max-md:not-first:border-t-2 md:min-w-52 md:not-last:border-l-2 ${COLORS[i % COLORS.length]}`}
+              className={`neo-border neo-shadow flex flex-1 flex-col gap-4 rounded-md p-4 md:min-w-60 ${fill}`}
             >
               <div className="flex items-center gap-3">
                 <div
@@ -80,17 +106,20 @@ export const ProfessionalTLDR: React.FC = async () => {
                 </div>
                 <h3 className="text-xl leading-tight font-bold">{name}</h3>
               </div>
-              <ul className="grow text-sm font-semibold">
+              <ul className="grow font-semibold">
                 {jobs.map(({ title }) => (
                   <li key={title}>{title}</li>
                 ))}
               </ul>
-              <p className="text-sm tabular-nums">
-                {formatDate(start)} to {end ? formatDate(end) : "now"}
-              </p>
+              <div className="text-sm tabular-nums">
+                <p className="font-semibold">{formatMonths(months)}</p>
+                <p>
+                  {formatDate(start)} to {end ? formatDate(end) : "now"}
+                </p>
+              </div>
             </li>
-          );
-        })}
+          ),
+        )}
       </ol>
     </section>
   );
