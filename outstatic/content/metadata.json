@@ -485,7 +485,7 @@
         "name": "Vincent Vella",
         "picture": "https://avatars.githubusercontent.com/u/22749569?v=4"
       },
-      "bullets": "Local-first by design — feeds, episodes, and play state live in on-device SQLite via Drizzle, no account required\\n\\n Built with Expo + NativeWind for a single React Native codebase across iOS and Android\\n\\n Minimal surface area on purpose: subscribe, listen, resume — nothing else competing for attention",
+      "bullets": "Local-first by design — feeds, episodes, and play state live in on-device SQLite via Drizzle, with an optional account that syncs them between devices\\n\\n Built with Expo + NativeWind for a single React Native codebase across iOS and Android\\n\\n Minimal surface area on purpose: subscribe, listen, resume — nothing else competing for attention",
       "collection": "projects",
       "coverImage": "/images/pod-haven-cover.jpeg",
       "description": "Local-first podcast listener",
